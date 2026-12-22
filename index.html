@@ -45,8 +45,8 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 0 6px; gap: 10px; flex-wrap: wrap; }
-    .brand-wrap, .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 0 4px; gap: 8px; flex-wrap: wrap; }
+    .brand-wrap, .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
     .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; color: var(--primary); }
     .brand-icon { width: 34px; height: 34px; background: var(--primary); color: #fff; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
@@ -56,7 +56,7 @@
     .sync-badge.live .sync-dot { background: #10B981; }
     .sync-badge.syncing .sync-dot { background: var(--amber); }
     .sync-badge.offline .sync-dot { background: var(--crimson); }
-    .cloud-time { font-size: 12px; color: var(--text-sub); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .cloud-time { font-size: 11px; color: var(--text-sub); font-variant-numeric: tabular-nums; white-space: nowrap; margin-left: auto; }
 
     .btn-ghost, .btn-outline, .btn-primary, .btn-save-now {
       font-size: 12px;
@@ -180,19 +180,6 @@
     .daily-cycle-bar input[type="date"] { padding: 5px 6px; font-size: 12px; margin-left: auto; max-width: 142px; text-align: center; }
     .cycle-controls input[type="date"] { padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: #fff; font-size: 13px; }
     .cycle-preset-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .cycle-inline-period {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--primary);
-      padding: 4px 8px;
-      border-radius: 6px;
-      background: #F1F8F4;
-      border: 1px solid #BDE0CE;
-      white-space: nowrap;
-      margin-left: auto;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.1px;
-    }
     .form-row-inline { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
     .form-row-inline label { flex: 0 0 68px; font-size: 13px; font-weight: 600; margin-bottom: 0; white-space: nowrap; }
     .form-row-inline .form-control { flex: 1; min-width: 0; padding: 7px 10px; font-size: 13.5px; }
@@ -267,10 +254,17 @@
       .day-sq { width: 100%; height: 18px; border-radius: 3px; }
     }
     @media (max-width: 560px) {
+      .top-bar { padding: 8px 0 4px; gap: 4px; }
+      .brand { font-size: 16px; gap: 6px; }
+      .brand-icon { width: 26px; height: 26px; }
+      .sync-badge { font-size: 10.5px; padding: 2px 7px; gap: 4px; }
+      .cloud-time { font-size: 10px; }
+      .top-actions .btn-save-now, .top-actions .btn-ghost { padding: 5px 8px; font-size: 11px; }
+      .tabs { gap: 18px; }
+      .tab-btn { font-size: 14px; padding: 8px 2px; }
       .hero-title { font-size: 20px; letter-spacing: 0.5px; }
       .cycle-controls { gap: 5px; padding: 8px; }
-      .cycle-controls .btn-outline { padding: 5px 8px; font-size: 12px; white-space: nowrap; }
-      .cycle-inline-period { font-size: 10.5px; padding: 3px 6px; }
+      .cycle-controls .btn-outline { padding: 5px 7px; font-size: 11.5px; white-space: nowrap; }
       .form-row-inline label { flex: 0 0 62px; font-size: 12.5px; }
       .cards-grid { grid-template-columns: 1fr; gap: 10px; }
       .card-cover { height: 60px; padding: 7px 12px; }
@@ -366,9 +360,8 @@
       <div id="milestoneCycleWrapper" class="hidden">
         <div class="cycle-controls">
           <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="prev" onclick="shiftCycle(-14)">上两周</button>
-          <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="current" onclick="resetCycleToCurrent()">本阶段</button>
+          <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="current" onclick="resetCycleToCurrent()">本阶段 <span class="cycle-btn-range">12月13日-12月26日</span></button>
           <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="next" onclick="shiftCycle(14)">下两周</button>
-          <span class="cycle-inline-period cycle-period-badge">本阶段 26年12月13日-26年12月26日</span>
         </div>
       </div>
 
@@ -387,9 +380,8 @@
 
         <div class="cycle-controls">
           <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="prev" onclick="shiftCycle(-14)">上两周</button>
-          <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="current" onclick="resetCycleToCurrent()">本阶段</button>
+          <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="current" onclick="resetCycleToCurrent()">本阶段 <span class="cycle-btn-range">12月13日-12月26日</span></button>
           <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="next" onclick="shiftCycle(14)">下两周</button>
-          <span class="cycle-inline-period cycle-period-badge">本阶段 26年12月13日-26年12月26日</span>
         </div>
 
         <div class="matrix-scroll">
@@ -418,9 +410,8 @@
 
         <div class="cycle-controls">
           <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="prev" onclick="shiftCycle(-14)">上两周</button>
-          <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="current" onclick="resetCycleToCurrent()">本阶段</button>
+          <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="current" onclick="resetCycleToCurrent()">本阶段 <span class="cycle-btn-range">12月13日-12月26日</span></button>
           <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="next" onclick="shiftCycle(14)">下两周</button>
-          <span class="cycle-inline-period cycle-period-badge" id="stageInlinePeriodText">本阶段 26年12月13日-26年12月26日</span>
         </div>
 
         <div class="milestone-log-list" id="milestoneComparisonList"></div>
@@ -610,13 +601,6 @@
     function getPrevCycleKey(ck = getActiveCycleKey()) { return addDaysStr(ck, -14); }
     function getCycle14Days() { return Array.from({ length: 14 }, (_, i) => addDaysStr(getActiveCycleKey(), i)); }
     function getCyclePeriodDisplay(ck = getActiveCycleKey()) { return `${ck} ～ ${addDaysStr(ck, 13)}`; }
-    function getCyclePeriodBadgeText(ck = getActiveCycleKey()) {
-      const end = addDaysStr(ck, 13);
-      const [sy, sm, sd] = ck.split('-').map(Number);
-      const [ey, em, ed] = end.split('-').map(Number);
-      const p = n => String(n).padStart(2, '0');
-      return `本阶段 ${p(sy % 100)}年${p(sm)}月${p(sd)}日-${p(ey % 100)}年${p(em)}月${p(ed)}日`;
-    }
     function getCycleRangeShortCn(ck = getActiveCycleKey()) {
       if (ck === PREV_STAGE_START) return PREV_STAGE_LABEL;
       if (ck === DEFAULT_CYCLE_START) return '12月13日-26日';
@@ -968,17 +952,9 @@
         }
         const cloud = data?.payload ? normalizePayload(data.payload) : null;
         if (cloud && (cloud.daily.length || cloud.milestone.length || cloud.updatedAt > 0)) {
-          const localTs = Number(appState.updatedAt) || 0;
           const cloudTs = Number(cloud.updatedAt) || 0;
-          if (cloudTs >= localTs) {
-            isApplyingCloudPayload = true;
-            appState = { ...cloud, cloudUpdatedAt: data.updated_at || cloud.cloudUpdatedAt || '' };
-            checkAndApplyMidnightReset(false);
-            writeLocalState();
-            isApplyingCloudPayload = false;
-            renderActiveView();
-          } else if (!hasInitialCloudSync) {
-            // 初次打开页面且未发生人工操作时，绝不自动覆盖云端数据；仅以云端为准
+          const localTs = Number(appState.updatedAt) || 0;
+          if (!hasInitialCloudSync || cloudTs >= localTs) {
             isApplyingCloudPayload = true;
             appState = { ...cloud, cloudUpdatedAt: data.updated_at || cloud.cloudUpdatedAt || '' };
             checkAndApplyMidnightReset(false);
@@ -1073,8 +1049,8 @@
       const curKey = getActiveCycleKey();
       const prevKey = addDaysStr(DEFAULT_CYCLE_START, -14);
       const nextKey = addDaysStr(DEFAULT_CYCLE_START, 14);
-      const badgeText = getCyclePeriodBadgeText(curKey);
-      document.querySelectorAll('.cycle-period-badge').forEach(el => { el.textContent = badgeText; });
+      const btnRange = `${String(Number(curKey.split('-')[1])).padStart(2,'0')}月${String(Number(curKey.split('-')[2])).padStart(2,'0')}日-${String(Number(addDaysStr(curKey,13).split('-')[1])).padStart(2,'0')}月${String(Number(addDaysStr(curKey,13).split('-')[2])).padStart(2,'0')}日`;
+      document.querySelectorAll('.cycle-btn-range').forEach(el => { el.textContent = btnRange; });
       document.querySelectorAll('.cycle-preset-btn[data-cycle-preset]').forEach(btn => {
         const p = btn.dataset.cyclePreset;
         btn.classList.toggle('active', (p === 'prev' && curKey === prevKey) || (p === 'current' && curKey === DEFAULT_CYCLE_START) || (p === 'next' && curKey === nextKey));
@@ -1265,7 +1241,7 @@
       const ck = getActiveCycleKey();
       const prevCk = getPrevCycleKey(ck);
       ensureCycleBucket(ck, true);
-      document.getElementById('stageInlinePeriodText').textContent = getCyclePeriodBadgeText(ck);
+      
 
       const latest = appState.snapshots[0];
       document.getElementById('snapshotListBox').innerHTML = latest
