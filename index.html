@@ -109,7 +109,7 @@
     }
     .hero-content { position: relative; z-index: 2; padding-right: 88px; }
     .hero-en { font-size: 11px; letter-spacing: 2.2px; opacity: 0.85; margin-bottom: 6px; font-weight: 600; }
-    .hero-title { font-size: 25px; font-weight: 800; line-height: 1.25; letter-spacing: 1px; }
+    .hero-title { font-size: 24px; font-weight: 800; line-height: 1.25; letter-spacing: 1px; white-space: nowrap; }
     .hero-sub { font-size: 13px; opacity: 0.92; margin-top: 7px; }
     .hero-badge { position: relative; z-index: 2; align-self: flex-end; background: rgba(18, 49, 36, 0.72); border: 1px solid rgba(255, 255, 255, 0.2); padding: 4px 12px; border-radius: 6px; font-size: 12px; }
 
@@ -180,7 +180,22 @@
     .daily-cycle-bar input[type="date"] { padding: 5px 6px; font-size: 12px; margin-left: auto; max-width: 142px; text-align: center; }
     .cycle-controls input[type="date"] { padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: #fff; font-size: 13px; }
     .cycle-preset-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .cycle-inline-period { font-size: 12.5px; font-weight: 700; color: var(--primary); padding: 3px 9px; border-radius: 6px; background: #F1F8F4; border: 1px solid #BDE0CE; white-space: nowrap; }
+    .cycle-inline-period {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary);
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #F1F8F4;
+      border: 1px solid #BDE0CE;
+      white-space: nowrap;
+      margin-left: auto;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.1px;
+    }
+    .form-row-inline { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .form-row-inline label { flex: 0 0 68px; font-size: 13px; font-weight: 600; margin-bottom: 0; white-space: nowrap; }
+    .form-row-inline .form-control { flex: 1; min-width: 0; padding: 7px 10px; font-size: 13.5px; }
 
     .stats-page-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
     .stats-page-title { font-size: 22px; font-weight: 800; }
@@ -252,6 +267,11 @@
       .day-sq { width: 100%; height: 18px; border-radius: 3px; }
     }
     @media (max-width: 560px) {
+      .hero-title { font-size: 20px; letter-spacing: 0.5px; }
+      .cycle-controls { gap: 5px; padding: 8px; }
+      .cycle-controls .btn-outline { padding: 5px 8px; font-size: 12px; white-space: nowrap; }
+      .cycle-inline-period { font-size: 10.5px; padding: 3px 6px; }
+      .form-row-inline label { flex: 0 0 62px; font-size: 12.5px; }
       .cards-grid { grid-template-columns: 1fr; gap: 10px; }
       .card-cover { height: 60px; padding: 7px 12px; }
       .status-pill { padding: 3px 9px; font-size: 11px; }
@@ -306,7 +326,7 @@
           </svg>
           <div class="hero-content">
             <div class="hero-en" id="heroEn">DAILY ROUTINE JOURNAL</div>
-            <h1 class="hero-title" id="heroTitle">每日任务<br>执行手帐</h1>
+            <h1 class="hero-title" id="heroTitle">每日任务执行手帐</h1>
             <p class="hero-sub" id="heroSub">每天 00:00 自动归零新一天状态 · 历史每日记录完整保留</p>
           </div>
           <div class="hero-badge" id="heroBadge">日课打卡 · 未开始 / 进行中 / 已完成</div>
@@ -348,7 +368,7 @@
           <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="prev" onclick="shiftCycle(-14)">上两周</button>
           <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="current" onclick="resetCycleToCurrent()">本阶段</button>
           <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="next" onclick="shiftCycle(14)">下两周</button>
-          <label style="margin-left:auto;display:inline-flex;align-items:center;gap:6px;">起点：<input type="date" class="cycle-start-input" onchange="changeCycleStart(this.value)" /></label>
+          <span class="cycle-inline-period cycle-period-badge">本阶段 26年12月13日-26年12月26日</span>
         </div>
       </div>
 
@@ -369,7 +389,7 @@
           <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="prev" onclick="shiftCycle(-14)">上两周</button>
           <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="current" onclick="resetCycleToCurrent()">本阶段</button>
           <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="next" onclick="shiftCycle(14)">下两周</button>
-          <label style="margin-left:auto;display:inline-flex;align-items:center;gap:6px;">日期：<input type="date" class="cycle-start-input" onchange="changeCycleStart(this.value)" /></label>
+          <span class="cycle-inline-period cycle-period-badge">本阶段 26年12月13日-26年12月26日</span>
         </div>
 
         <div class="matrix-scroll">
@@ -391,7 +411,7 @@
         <div class="stats-page-top">
           <div>
             <h2 class="stats-page-title">阶段任务双周自评</h2>
-            <p class="stats-page-desc">进入新周期时自动重置完成状态；“上阶段”自动填入上一阶段“下阶段”要求，“本阶段”记录完成情况，“下阶段”由你填写。</p>
+            <p class="stats-page-desc">进入新周期时自动重置完成状态；“本阶段目标”自动填入上一阶段“下阶段目标”（只读），“本阶段完成情况”请前往阶段任务页面修改，“下阶段目标”可在此填写。</p>
           </div>
           <button class="btn-primary" onclick="saveBiweeklySnapshot()">保存本周期自评快照</button>
         </div>
@@ -400,8 +420,7 @@
           <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="prev" onclick="shiftCycle(-14)">上两周</button>
           <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="current" onclick="resetCycleToCurrent()">本阶段</button>
           <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="next" onclick="shiftCycle(14)">下两周</button>
-          <span class="cycle-inline-period" id="stageInlinePeriodText">当前评估周期：12月13日-26日</span>
-          <label style="margin-left:auto;display:inline-flex;align-items:center;gap:6px;">日期：<input type="date" class="cycle-start-input" onchange="changeCycleStart(this.value)" /></label>
+          <span class="cycle-inline-period cycle-period-badge" id="stageInlinePeriodText">本阶段 26年12月13日-26年12月26日</span>
         </div>
 
         <div class="milestone-log-list" id="milestoneComparisonList"></div>
@@ -420,13 +439,11 @@
       <input type="hidden" id="editTargetTab" />
       <input type="hidden" id="editCycleKey" />
       <input type="hidden" id="editDailyDate" />
-      <div class="form-group"><label>任务名称</label><input type="text" id="editTitle" class="form-control" /></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-        <div class="form-group"><label>所属分类</label><input type="text" id="editCategory" class="form-control" /></div>
-        <div class="form-group"><label>当前状态</label><select id="editStatus" class="form-control"></select></div>
-      </div>
-      <div class="form-group">
-        <label>封面色调</label>
+      <div class="form-row-inline"><label for="editTitle">任务名称</label><input type="text" id="editTitle" class="form-control" /></div>
+      <div class="form-row-inline"><label for="editCategory">所属分类</label><input type="text" id="editCategory" class="form-control" /></div>
+      <div class="form-row-inline"><label for="editStatus">当前状态</label><select id="editStatus" class="form-control"></select></div>
+      <div class="form-row-inline">
+        <label for="editTheme">封面色调</label>
         <select id="editTheme" class="form-control">
           <option value="forest">墨绿森林</option>
           <option value="amber">暖阳琥珀</option>
@@ -436,16 +453,17 @@
         </select>
       </div>
       <div class="form-group" id="prevStageGroup" style="display:none;">
-        <label>上阶段（自动填入上一阶段“下阶段”要求）</label>
+        <label>本阶段目标（自动填入上一阶段“下阶段目标”）</label>
         <div class="modal-prev-box" id="editPrevStageText">暂无</div>
       </div>
-      <div class="form-group">
-        <label id="editNoteLabel">本阶段完成情况 / 备注</label>
+      <div class="form-group" id="editNoteGroup">
+        <label id="editNoteLabel">本阶段完成情况</label>
         <textarea id="editNote" rows="4" class="form-control" placeholder="填写本阶段完成情况、卡点或备注..."></textarea>
+        <div class="modal-prev-box hidden" id="editNoteReadonlyBox">暂无</div>
       </div>
       <div class="form-group" id="nextStageGroup" style="display:none;">
-        <label>下阶段（填写后将自动填入下一阶段的“上阶段”）</label>
-        <textarea id="editNextStage" rows="3" class="form-control" placeholder="填写对下一阶段的要求或目标..."></textarea>
+        <label>下阶段目标（填写后将自动填入下一阶段的“本阶段目标”）</label>
+        <textarea id="editNextStage" rows="3" class="form-control" placeholder="填写对下阶段的目标或要求..."></textarea>
       </div>
       <div class="modal-footer">
         <div class="order-group" id="orderActionsBox">
@@ -510,15 +528,16 @@
       snapshots: [],
       cycleEvaluations: {},
       daily: [
-        ['D-01', '行走6000步', '体能与作息', 'forest'],
-        ['D-02', '英语听力40分钟', '语言与阅读', 'slate'],
         ['D-03', '背英语单词', '语言与阅读', 'slate'],
-        ['D-04', '记日记', '思考与写作', 'amber'],
+        ['D-10-24', '练习口语', '语言与阅读', 'forest'],
+        ['D-02', '英语听力40分钟', '语言与阅读', 'slate'],
         ['D-05', '阅读1篇《求是》杂志文章', '语言与阅读', 'forest'],
         ['D-06', '阅读40分钟', '语言与阅读', 'slate'],
         ['D-07', '练字', '思考与写作', 'terracotta'],
         ['D-08', '写作300字', '思考与写作', 'amber'],
-        ['D-09', '玩掼蛋、麻将5局', '生活与兴趣', 'plum']
+        ['D-01', '行走6000步', '体能与作息', 'forest'],
+        ['D-09', '玩掼蛋、麻将', '生活与兴趣', 'plum'],
+        ['D-04', '记日记', '思考与写作', 'amber']
       ].map(([id, title, category, theme]) => ({ id, title, category, status: 'todo', theme, note: '' })),
       milestone: [
         ['M-01', '逻辑训练', '认知与方向', 'slate'],
@@ -541,7 +560,8 @@
         ['M-18', '作息规律', '日常秩序', 'forest'],
         ['M-19', '做家务', '日常秩序', 'slate'],
         ['M-20', '挑选汽车', '生活技能与爱好', 'amber'],
-        ['M-21', '学习英语、日语语言', '认知与方向', 'slate']
+        ['M-21', '学习英语、日语语言', '认知与方向', 'slate'],
+        ['M-22-14', '整理小红书、微博、B站、豆瓣、微信群收藏', '认知与方向', 'forest']
       ].map(([id, title, category, theme]) => ({ id, title, category, status: 'todo', theme, note: '' }))
     };
 
@@ -552,6 +572,7 @@
     let cloudPushTimer = null;
     let syncBadgeResetTimer = null;
     let isApplyingCloudPayload = false;
+    let hasInitialCloudSync = false;
     let lastHeaderHeight = 0;
     let resizeRafId = null;
     let midnightTimer = null;
@@ -589,6 +610,13 @@
     function getPrevCycleKey(ck = getActiveCycleKey()) { return addDaysStr(ck, -14); }
     function getCycle14Days() { return Array.from({ length: 14 }, (_, i) => addDaysStr(getActiveCycleKey(), i)); }
     function getCyclePeriodDisplay(ck = getActiveCycleKey()) { return `${ck} ～ ${addDaysStr(ck, 13)}`; }
+    function getCyclePeriodBadgeText(ck = getActiveCycleKey()) {
+      const end = addDaysStr(ck, 13);
+      const [sy, sm, sd] = ck.split('-').map(Number);
+      const [ey, em, ed] = end.split('-').map(Number);
+      const p = n => String(n).padStart(2, '0');
+      return `本阶段 ${p(sy % 100)}年${p(sm)}月${p(sd)}日-${p(ey % 100)}年${p(em)}月${p(ed)}日`;
+    }
     function getCycleRangeShortCn(ck = getActiveCycleKey()) {
       if (ck === PREV_STAGE_START) return PREV_STAGE_LABEL;
       if (ck === DEFAULT_CYCLE_START) return '12月13日-26日';
@@ -901,7 +929,7 @@
     function saveState(options = {}) {
       if (!options.skipTimestamp) appState.updatedAt = Date.now();
       writeLocalState();
-      if (!options.skipCloud && supabaseClient && !isApplyingCloudPayload) {
+      if (!options.skipCloud && supabaseClient && !isApplyingCloudPayload && hasInitialCloudSync) {
         setSyncStatus('syncing', '待同步...');
         clearTimeout(cloudPushTimer);
         cloudPushTimer = setTimeout(() => pushToCloudNow(false), 450);
@@ -942,21 +970,27 @@
         if (cloud && (cloud.daily.length || cloud.milestone.length || cloud.updatedAt > 0)) {
           const localTs = Number(appState.updatedAt) || 0;
           const cloudTs = Number(cloud.updatedAt) || 0;
-          if (cloudTs > localTs) {
+          if (cloudTs >= localTs) {
             isApplyingCloudPayload = true;
             appState = { ...cloud, cloudUpdatedAt: data.updated_at || cloud.cloudUpdatedAt || '' };
             checkAndApplyMidnightReset(false);
             writeLocalState();
             isApplyingCloudPayload = false;
             renderActiveView();
-          } else if (localTs > cloudTs) {
-            await pushToCloudNow(false);
+          } else if (!hasInitialCloudSync) {
+            // 初次打开页面且未发生人工操作时，绝不自动覆盖云端数据；仅以云端为准
+            isApplyingCloudPayload = true;
+            appState = { ...cloud, cloudUpdatedAt: data.updated_at || cloud.cloudUpdatedAt || '' };
+            checkAndApplyMidnightReset(false);
+            writeLocalState();
+            isApplyingCloudPayload = false;
+            renderActiveView();
           }
+          hasInitialCloudSync = true;
           setSyncStatus('live', '云端已同步');
         } else {
-          if (!appState.updatedAt) appState.updatedAt = Date.now();
-          writeLocalState();
-          await pushToCloudNow(false);
+          hasInitialCloudSync = true;
+          setSyncStatus('live', '云端暂无记录');
         }
       } catch (err) {
         console.error('Supabase pull failed:', err);
@@ -992,7 +1026,7 @@
 
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
-          if (checkAndApplyMidnightReset(true)) renderActiveView();
+          if (checkAndApplyMidnightReset(false)) renderActiveView();
           pullFromCloud();
         }
       });
@@ -1017,7 +1051,7 @@
       document.getElementById('dailyNavWrapper').classList.toggle('hidden', !isDaily);
       document.getElementById('milestoneCycleWrapper').classList.toggle('hidden', isDaily);
       document.getElementById('heroEn').textContent = isDaily ? 'DAILY ROUTINE JOURNAL' : 'LONG-TERM MILESTONE JOURNAL';
-      document.getElementById('heroTitle').innerHTML = isDaily ? '每日任务<br>执行手帐' : '阶段任务<br>长期手帐';
+      document.getElementById('heroTitle').textContent = isDaily ? '每日任务执行手帐' : '阶段任务长期手帐';
       document.getElementById('heroSub').textContent = isDaily
         ? '每天 00:00 自动归零新一天状态 · 历史每日记录完整保留'
         : '上阶段自动填入要求 · 本阶段重点记录完成情况 · 下阶段自主规划';
@@ -1039,7 +1073,8 @@
       const curKey = getActiveCycleKey();
       const prevKey = addDaysStr(DEFAULT_CYCLE_START, -14);
       const nextKey = addDaysStr(DEFAULT_CYCLE_START, 14);
-      document.querySelectorAll('.cycle-start-input').forEach(inp => { if (inp.value !== curKey) inp.value = curKey; });
+      const badgeText = getCyclePeriodBadgeText(curKey);
+      document.querySelectorAll('.cycle-period-badge').forEach(el => { el.textContent = badgeText; });
       document.querySelectorAll('.cycle-preset-btn[data-cycle-preset]').forEach(btn => {
         const p = btn.dataset.cyclePreset;
         btn.classList.toggle('active', (p === 'prev' && curKey === prevKey) || (p === 'current' && curKey === DEFAULT_CYCLE_START) || (p === 'next' && curKey === nextKey));
@@ -1135,8 +1170,8 @@
               <div class="card-body">
                 <h3 class="card-title">${escapeHtml(t.title)}</h3>
                 <div class="stage-sections">
-                  <div class="stage-mini-box prev-box"><span class="stage-mini-label">上阶段</span><div class="stage-mini-text ${prevText ? '' : 'empty'}">${prevText ? escapeHtml(prevText) : '上一阶段未填写下阶段要求'}</div></div>
-                  <div class="stage-mini-box"><span class="stage-mini-label">本阶段</span><div class="stage-mini-text ${curText ? '' : 'empty'}">${curText ? escapeHtml(curText) : '点击填写本阶段完成情况与下阶段要求...'}</div></div>
+                  <div class="stage-mini-box prev-box"><span class="stage-mini-label">本阶段目标</span><div class="stage-mini-text ${prevText ? '' : 'empty'}">${prevText ? escapeHtml(prevText) : '上一阶段未填写下阶段目标'}</div></div>
+                  <div class="stage-mini-box"><span class="stage-mini-label">本阶段完成情况</span><div class="stage-mini-text ${curText ? '' : 'empty'}">${curText ? escapeHtml(curText) : '点击填写本阶段完成情况与下阶段目标...'}</div></div>
                 </div>
               </div>
             </article>`;
@@ -1230,7 +1265,7 @@
       const ck = getActiveCycleKey();
       const prevCk = getPrevCycleKey(ck);
       ensureCycleBucket(ck, true);
-      document.getElementById('stageInlinePeriodText').textContent = `当前评估周期：${getCycleRangeShortCn(ck)}`;
+      document.getElementById('stageInlinePeriodText').textContent = getCyclePeriodBadgeText(ck);
 
       const latest = appState.snapshots[0];
       document.getElementById('snapshotListBox').innerHTML = latest
@@ -1248,9 +1283,9 @@
         item.innerHTML = `
           <div><div style="font-weight:700;font-size:14px;">${escapeHtml(m.title)}</div><div style="font-size:12px;color:var(--text-sub);margin-top:2px;">${escapeHtml(m.category)}</div></div>
           <div class="tri-stage-grid">
-            <div class="eval-box readonly ${prevReq ? '' : 'empty'}"><span class="eval-label">上阶段</span>${prevReq ? escapeHtml(prevReq) : '上一阶段未填写下阶段要求'}</div>
-            <div class="eval-box ${ev.note ? '' : 'empty'}" onclick="openEditModal('${escapeAttr(m.id)}','milestone','${escapeAttr(ck)}')"><span class="eval-label">本阶段</span>${ev.note ? escapeHtml(ev.note) : '点击填写本阶段完成情况'}</div>
-            <div class="eval-box ${ev.nextStage ? '' : 'empty'}" onclick="openEditModal('${escapeAttr(m.id)}','milestone','${escapeAttr(ck)}')"><span class="eval-label">下阶段</span>${ev.nextStage ? escapeHtml(ev.nextStage) : '点击填写对下阶段的要求'}</div>
+            <div class="eval-box readonly ${prevReq ? '' : 'empty'}"><span class="eval-label">本阶段目标</span>${prevReq ? escapeHtml(prevReq) : '上一阶段未填写下阶段目标'}</div>
+            <div class="eval-box readonly ${ev.note ? '' : 'empty'}" title="请在“阶段任务”页面修改"><span class="eval-label">本阶段完成情况（仅阶段任务页可改）</span>${ev.note ? escapeHtml(ev.note) : '请在阶段任务页面填写完成情况'}</div>
+            <div class="eval-box ${ev.nextStage ? '' : 'empty'}" onclick="openEditModal('${escapeAttr(m.id)}','stats','${escapeAttr(ck)}')"><span class="eval-label">下阶段目标</span>${ev.nextStage ? escapeHtml(ev.nextStage) : '点击填写下阶段目标'}</div>
           </div>
           <div class="stage-status-switch">${btns}</div>`;
         frag.appendChild(item);
@@ -1292,7 +1327,8 @@
     }
 
     function openEditModal(id, targetTab = currentTab, ck = getActiveCycleKey()) {
-      const tab = targetTab === 'stats' ? 'milestone' : targetTab;
+      const fromStats = targetTab === 'stats';
+      const tab = fromStats ? 'milestone' : targetTab;
       const task = (appState[tab] || []).find(t => t.id === id);
       if (!task) return;
       syncStatusDropdowns(tab);
@@ -1308,18 +1344,25 @@
       const isMilestone = tab === 'milestone';
       document.getElementById('prevStageGroup').style.display = isMilestone ? 'block' : 'none';
       document.getElementById('nextStageGroup').style.display = isMilestone ? 'block' : 'none';
+      const noteTextarea = document.getElementById('editNote');
+      const noteReadonlyBox = document.getElementById('editNoteReadonlyBox');
       if (isMilestone) {
         const ev = getCycleMilestoneEval(task, ck);
         document.getElementById('editStatus').value = ev.status;
-        document.getElementById('editPrevStageText').textContent = (getCycleMilestoneEval(task, getPrevCycleKey(ck)).nextStage || '').trim() || '上一阶段未填写下阶段要求';
-        document.getElementById('editNoteLabel').textContent = '本阶段完成情况 / 备注';
-        document.getElementById('editNote').value = ev.note;
+        document.getElementById('editPrevStageText').textContent = (getCycleMilestoneEval(task, getPrevCycleKey(ck)).nextStage || '').trim() || '上一阶段未填写下阶段目标';
+        document.getElementById('editNoteLabel').textContent = fromStats ? '本阶段完成情况（只读，请前往阶段任务页面修改）' : '本阶段完成情况';
+        noteTextarea.value = ev.note;
+        noteTextarea.classList.toggle('hidden', fromStats);
+        noteReadonlyBox.classList.toggle('hidden', !fromStats);
+        noteReadonlyBox.textContent = ev.note || '请在阶段任务页面填写完成情况';
         document.getElementById('editNextStage').value = ev.nextStage;
       } else {
         const rec = getDailyTaskRecord(task, selectedDailyDate);
         document.getElementById('editStatus').value = rec.status;
         document.getElementById('editNoteLabel').textContent = `当日评估记录 / 备注（${selectedDailyDate}）`;
-        document.getElementById('editNote').value = rec.note;
+        noteTextarea.value = rec.note;
+        noteTextarea.classList.remove('hidden');
+        noteReadonlyBox.classList.add('hidden');
       }
       document.getElementById('orderActionsBox').style.display = 'inline-flex';
       refreshOrderButtonsState(task.id, tab);
@@ -1341,7 +1384,9 @@
       document.getElementById('prevStageGroup').style.display = isMilestone ? 'block' : 'none';
       document.getElementById('nextStageGroup').style.display = isMilestone ? 'block' : 'none';
       document.getElementById('editPrevStageText').textContent = '新任务暂无上一阶段要求';
-      document.getElementById('editNoteLabel').textContent = isMilestone ? '本阶段完成情况 / 备注' : `当日评估记录 / 备注（${selectedDailyDate}）`;
+      document.getElementById('editNote').classList.remove('hidden');
+      document.getElementById('editNoteReadonlyBox').classList.add('hidden');
+      document.getElementById('editNoteLabel').textContent = isMilestone ? '本阶段完成情况' : `当日评估记录 / 备注（${selectedDailyDate}）`;
       document.getElementById('orderActionsBox').style.display = 'none';
       document.getElementById('editModal').classList.add('open');
     }
@@ -1445,7 +1490,7 @@
       resizeRafId = requestAnimationFrame(() => { resizeRafId = null; updateStickyTopOffset(false); });
     });
 
-    checkAndApplyMidnightReset(true);
+    checkAndApplyMidnightReset(false);
     scheduleMidnightResetTimer();
     ensureCycleBucket(getActiveCycleKey(), true);
     renderTaskView();
