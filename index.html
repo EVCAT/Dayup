@@ -90,13 +90,13 @@
 
     .hero-banner {
       position: relative;
-      height: 182px;
+      height: 140px;
       background: linear-gradient(135deg, #123124 0%, #1E4A37 55%, #2C5E47 100%) center/cover no-repeat;
       color: #fff;
       padding: 22px 24px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: center;
       overflow: hidden;
     }
     .hero-banner.has-custom-bg .hero-svg-bg { display: none; }
@@ -108,10 +108,7 @@
       color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; backdrop-filter: blur(4px);
     }
     .hero-content { position: relative; z-index: 2; padding-right: 88px; }
-    .hero-en { font-size: 11px; letter-spacing: 2.2px; opacity: 0.85; margin-bottom: 6px; font-weight: 600; }
     .hero-title { font-size: 24px; font-weight: 800; line-height: 1.25; letter-spacing: 1px; white-space: nowrap; }
-    .hero-sub { font-size: 13px; opacity: 0.92; margin-top: 7px; }
-    .hero-badge { position: relative; z-index: 2; align-self: flex-end; background: rgba(18, 49, 36, 0.72); border: 1px solid rgba(255, 255, 255, 0.2); padding: 4px 12px; border-radius: 6px; font-size: 12px; }
 
     .progress-section { padding: 18px 20px 20px; }
     .progress-header, .progress-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
@@ -140,10 +137,32 @@
     .section-count { font-size: 13px; color: var(--text-sub); margin-left: 8px; }
 
     .cards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .task-card { background: var(--bg-card); border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03); cursor: pointer; display: flex; flex-direction: column; }
-    .card-cover { height: 86px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; }
+    .card-row-wrap { display: flex; align-items: stretch; gap: 6px; min-width: 0; }
+    .task-card {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+    .daily-row-wrap .task-card {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+    }
+    .daily-row-wrap .card-cover {
+      border-radius: var(--radius-md);
+      height: 86px;
+    }
+    .card-cover { min-height: 82px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; gap: 8px; }
     .card-top-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .card-code { font-size: 11px; font-weight: 700; opacity: 0.9; }
+    .card-code { font-size: 12px; font-weight: 700; opacity: 0.95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-hero-title { font-size: 16.5px; font-weight: 800; line-height: 1.25; color: #fff; cursor: pointer; }
 
     .status-pill { padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; border: none; cursor: pointer; flex-shrink: 0; }
     .pill-done { background: rgba(24, 61, 45, 0.92); color: #fff; }
@@ -157,8 +176,7 @@
     .pill-todo .pill-dot { background: #D1D5DB; }
 
     .card-body { padding: 12px 14px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
-    .card-title { font-size: 15px; font-weight: 700; }
-    .card-note { font-size: 12px; color: var(--text-sub); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .daily-row-wrap .card-body { display: none; }
 
     .stage-sections { display: grid; gap: 6px; }
     .stage-mini-box { border-radius: 8px; padding: 7px 9px; font-size: 12px; border: 1px solid #E5E1D6; background: #fff; }
@@ -167,6 +185,24 @@
     .stage-mini-box.prev-box .stage-mini-label { color: var(--text-sub); }
     .stage-mini-text { white-space: pre-line; word-break: break-word; }
     .stage-mini-text.empty { color: #8A918D; }
+
+    .card-reorder-col { display: none; flex-direction: column; justify-content: center; gap: 4px; flex-shrink: 0; }
+    .card-order-btn {
+      width: 28px;
+      flex: 1;
+      min-height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-order-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
     .cycle-controls {
       position: sticky; top: var(--sticky-top, 104px); z-index: 20;
@@ -221,14 +257,15 @@
 
     .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 19, 0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal-overlay.open { display: flex; }
-    .modal-card { background: var(--bg-card); width: 100%; max-width: 500px; border-radius: var(--radius-lg); padding: 22px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2); max-height: 90vh; overflow-y: auto; }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .close-btn { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--text-sub); }
+    .modal-card { background: var(--bg-card); width: 100%; max-width: 500px; border-radius: var(--radius-lg); padding: 20px 22px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2); max-height: 86dvh; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .modal-header-actions { display: inline-flex; align-items: center; gap: 8px; }
+    .close-btn { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--text-sub); line-height: 1; }
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
     .form-control { width: 100%; padding: 9px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-size: 14px; background: var(--bg-paper); color: var(--text-main); font-family: inherit; }
     .modal-prev-box { padding: 9px 12px; border-radius: var(--radius-sm); background: #F2F0EA; border: 1px dashed #D1CEC3; font-size: 13px; white-space: pre-line; }
-    .modal-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    .modal-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
     .order-group { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--primary); color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 100; }
@@ -262,15 +299,43 @@
       .top-actions .btn-save-now, .top-actions .btn-ghost { padding: 5px 8px; font-size: 11px; }
       .tabs { gap: 18px; }
       .tab-btn { font-size: 14px; padding: 8px 2px; }
+      .hero-banner { height: 116px; }
       .hero-title { font-size: 20px; letter-spacing: 0.5px; }
       .cycle-controls { gap: 5px; padding: 8px; }
       .cycle-controls .btn-outline { padding: 5px 7px; font-size: 11.5px; white-space: nowrap; }
       .form-row-inline label { flex: 0 0 62px; font-size: 12.5px; }
       .cards-grid { grid-template-columns: 1fr; gap: 10px; }
-      .card-cover { height: 60px; padding: 7px 12px; }
-      .status-pill { padding: 3px 9px; font-size: 11px; }
-      .card-body { padding: 10px 12px; }
-      .card-title { font-size: 14.5px; }
+
+      .card-reorder-col { display: flex; }
+      .daily-row-wrap .card-cover {
+        height: auto;
+        min-height: 62px;
+        flex: 1;
+        padding: 8px 12px;
+        justify-content: center;
+        gap: 6px;
+      }
+      .daily-row-wrap .status-pill {
+        align-self: stretch;
+        border-radius: 10px;
+        padding: 0 12px;
+        margin: 4px 0;
+        min-height: 54px;
+        font-size: 12px;
+      }
+
+      .milestone-row-wrap .card-cover {
+        height: auto;
+        min-height: 60px;
+        padding: 8px 12px;
+        gap: 6px;
+      }
+      .milestone-row-wrap .card-body { padding: 9px 10px; gap: 6px; }
+      .milestone-row-wrap .status-pill { padding: 3px 9px; font-size: 11px; }
+
+      .modal-card { max-height: 82dvh; padding: 16px; }
+      .modal-footer .order-group { display: none; }
+      .modal-footer { justify-content: flex-end; }
     }
   </style>
 </head>
@@ -319,11 +384,8 @@
             <circle cx="520" cy="48" r="24" fill="rgba(217,138,43,0.22)"/>
           </svg>
           <div class="hero-content">
-            <div class="hero-en" id="heroEn">DAILY ROUTINE JOURNAL</div>
             <h1 class="hero-title" id="heroTitle">每日任务执行手帐</h1>
-            <p class="hero-sub" id="heroSub">每天 00:00 自动归零新一天状态 · 历史每日记录完整保留</p>
           </div>
-          <div class="hero-badge" id="heroBadge">日课打卡 · 未开始 / 进行中 / 已完成</div>
         </div>
 
         <div class="progress-section">
@@ -424,7 +486,10 @@
     <div class="modal-card">
       <div class="modal-header">
         <h3 id="modalHeading" style="font-size:18px;font-weight:800;">任务手帐详情</h3>
-        <button class="close-btn" onclick="closeModal()">&times;</button>
+        <div class="modal-header-actions">
+          <button type="button" id="topDeleteBtn" class="btn-outline hidden" style="color:#B91C1C;padding:5px 9px;font-size:12px;" onclick="deleteCurrentTask()">删除此项</button>
+          <button class="close-btn" onclick="closeModal()">&times;</button>
+        </div>
       </div>
       <input type="hidden" id="editId" />
       <input type="hidden" id="editTargetTab" />
@@ -460,11 +525,32 @@
         <div class="order-group" id="orderActionsBox">
           <button type="button" id="moveUpBtn" class="btn-outline" onclick="moveCurrentTask(-1)">↑ 上移</button>
           <button type="button" id="moveDownBtn" class="btn-outline" onclick="moveCurrentTask(1)">↓ 下移</button>
-          <button type="button" id="deleteBtn" class="btn-outline" style="color:#B91C1C;" onclick="deleteCurrentTask()">删除此项</button>
         </div>
         <div style="display:flex;gap:8px;margin-left:auto;">
           <button type="button" class="btn-outline" onclick="closeModal()">取消</button>
           <button type="button" class="btn-primary" onclick="saveModalTask()">保存修改</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="quickMilestoneModal">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-header">
+        <h3 id="quickMilestoneTitle" style="font-size:17px;font-weight:800;">本阶段完成情况</h3>
+        <button class="close-btn" onclick="closeQuickMilestoneModal()">&times;</button>
+      </div>
+      <input type="hidden" id="quickMilestoneId" />
+      <input type="hidden" id="quickMilestoneCycleKey" />
+      <div class="form-group">
+        <label for="quickMilestoneNote">本阶段完成情况</label>
+        <textarea id="quickMilestoneNote" rows="5" class="form-control" placeholder="直接填写本阶段完成情况..."></textarea>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button type="button" class="btn-outline" onclick="openFullEditFromQuick()">完整编辑</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-outline" onclick="closeQuickMilestoneModal()">取消</button>
+          <button type="button" class="btn-primary" onclick="saveQuickMilestoneNote()">保存</button>
         </div>
       </div>
     </div>
@@ -1026,12 +1112,7 @@
       const isDaily = tab === 'daily';
       document.getElementById('dailyNavWrapper').classList.toggle('hidden', !isDaily);
       document.getElementById('milestoneCycleWrapper').classList.toggle('hidden', isDaily);
-      document.getElementById('heroEn').textContent = isDaily ? 'DAILY ROUTINE JOURNAL' : 'LONG-TERM MILESTONE JOURNAL';
       document.getElementById('heroTitle').textContent = isDaily ? '每日任务执行手帐' : '阶段任务长期手帐';
-      document.getElementById('heroSub').textContent = isDaily
-        ? '每天 00:00 自动归零新一天状态 · 历史每日记录完整保留'
-        : '上阶段自动填入要求 · 本阶段重点记录完成情况 · 下阶段自主规划';
-      document.getElementById('heroBadge').textContent = isDaily ? '日课打卡 · 未开始 / 进行中 / 已完成' : '双周自评 · 未开始 / 未完成 / 已完成';
       document.getElementById('listSectionTitle').textContent = isDaily ? '每日任务' : '阶段任务';
       document.getElementById('scopeSelect').value = 'ALL';
       renderTaskView();
@@ -1040,9 +1121,6 @@
 
     function getTaskEffectiveStatus(task, tab = currentTab) {
       return tab === 'daily' ? getDailyTaskRecord(task, selectedDailyDate).status : getCycleMilestoneEval(task, getActiveCycleKey()).status;
-    }
-    function getTaskEffectiveNote(task, tab = currentTab) {
-      return tab === 'daily' ? getDailyTaskRecord(task, selectedDailyDate).note : getCycleMilestoneEval(task, getActiveCycleKey()).note;
     }
 
     function syncCycleControlsState() {
@@ -1074,13 +1152,22 @@
       renderActiveView();
       if (toastMsg || wasNew) showToast(`${toastMsg || `已进入 ${getCyclePeriodDisplay(nextKey)}`}${wasNew ? ' · 已重置该阶段完成情况' : ''}`);
     }
-    function changeCycleStart(val) { applyCycleChange(val); }
     function shiftCycle(days) { applyCycleChange(addDaysStr(getActiveCycleKey(), days)); }
     function resetCycleToCurrent() { applyCycleChange(DEFAULT_CYCLE_START, `已切回本阶段：${getCyclePeriodDisplay(DEFAULT_CYCLE_START)}`); }
 
     function syncStatusDropdowns(tab = currentTab) {
       const map = STATUS_MAP[tab] || STATUS_MAP.daily;
       document.getElementById('editStatus').innerHTML = map.order.map(k => `<option value="${k}">${map[k].label}</option>`).join('');
+    }
+
+    function reorderTaskAtIndex(tab, idx, delta) {
+      const tasks = appState[tab] || [];
+      const target = idx + delta;
+      if (idx < 0 || target < 0 || target >= tasks.length) return;
+      const [moved] = tasks.splice(idx, 1);
+      tasks.splice(target, 0, moved);
+      saveState();
+      renderTaskView();
     }
 
     function renderTaskView() {
@@ -1134,34 +1221,84 @@
         const stVal = getTaskEffectiveStatus(t);
         const st = map[stVal] || map.todo;
         const bg = THEMES[t.theme] || THEMES.forest;
+        const metaTag = `#${String(idx + 1).padStart(2, '0')} · ${escapeHtml(t.category || '未分类')}`;
+        const reorderCol = `
+          <div class="card-reorder-col">
+            <button type="button" class="card-order-btn" ${idx === 0 ? 'disabled' : ''} onclick="reorderTaskAtIndex('${currentTab}',${idx},-1)" aria-label="上移">↑</button>
+            <button type="button" class="card-order-btn" ${idx === tasks.length - 1 ? 'disabled' : ''} onclick="reorderTaskAtIndex('${currentTab}',${idx},1)" aria-label="下移">↓</button>
+          </div>`;
+
         if (currentTab === 'milestone') {
           const prevText = (getCycleMilestoneEval(t, prevCk).nextStage || '').trim();
           const curText = (getCycleMilestoneEval(t, ck).note || '').trim();
           return `
-            <article class="task-card" onclick="openEditModal('${escapeAttr(t.id)}', 'milestone', '${escapeAttr(ck)}')">
-              <div class="card-cover" style="background:${bg};">
-                <div class="card-top-line"><span class="card-code">#${idx + 1} · ${escapeHtml(t.id)}</span><button class="status-pill ${st.cls}" onclick="cycleStatus(event,'${escapeAttr(t.id)}')"><span class="pill-dot"></span>${st.label}</button></div>
-                <span style="font-size:12px;opacity:0.92;font-weight:600;">${escapeHtml(t.category)}</span>
-              </div>
-              <div class="card-body">
-                <h3 class="card-title">${escapeHtml(t.title)}</h3>
-                <div class="stage-sections">
-                  <div class="stage-mini-box prev-box"><span class="stage-mini-label">本阶段目标</span><div class="stage-mini-text ${prevText ? '' : 'empty'}">${prevText ? escapeHtml(prevText) : '上一阶段未填写下阶段目标'}</div></div>
-                  <div class="stage-mini-box"><span class="stage-mini-label">本阶段完成情况</span><div class="stage-mini-text ${curText ? '' : 'empty'}">${curText ? escapeHtml(curText) : '点击填写本阶段完成情况与下阶段目标...'}</div></div>
+            <div class="card-row-wrap milestone-row-wrap">
+              <article class="task-card" onclick="openQuickMilestoneModal('${escapeAttr(t.id)}','${escapeAttr(ck)}')">
+                <div class="card-cover" style="background:${bg};">
+                  <div class="card-top-line">
+                    <span class="card-code">${metaTag}</span>
+                    <button class="status-pill ${st.cls}" onclick="cycleStatus(event,'${escapeAttr(t.id)}')"><span class="pill-dot"></span>${st.label}</button>
+                  </div>
+                  <div class="card-hero-title" onclick="event.stopPropagation();openEditModal('${escapeAttr(t.id)}','milestone','${escapeAttr(ck)}')">${escapeHtml(t.title)}</div>
                 </div>
-              </div>
-            </article>`;
+                <div class="card-body">
+                  <div class="stage-sections">
+                    <div class="stage-mini-box prev-box"><span class="stage-mini-label">本阶段目标</span><div class="stage-mini-text ${prevText ? '' : 'empty'}">${prevText ? escapeHtml(prevText) : '上一阶段未填写下阶段目标'}</div></div>
+                    <div class="stage-mini-box"><span class="stage-mini-label">本阶段完成情况</span><div class="stage-mini-text ${curText ? '' : 'empty'}">${curText ? escapeHtml(curText) : '点击直接填写本阶段完成情况...'}</div></div>
+                  </div>
+                </div>
+              </article>
+              ${reorderCol}
+            </div>`;
         }
-        const note = getTaskEffectiveNote(t);
         return `
-          <article class="task-card" onclick="openEditModal('${escapeAttr(t.id)}')">
-            <div class="card-cover" style="background:${bg};">
-              <div class="card-top-line"><span class="card-code">#${idx + 1} · ${escapeHtml(t.id)}</span><button class="status-pill ${st.cls}" onclick="cycleStatus(event,'${escapeAttr(t.id)}')"><span class="pill-dot"></span>${st.label}</button></div>
-              <span style="font-size:12px;opacity:0.92;font-weight:600;">${escapeHtml(t.category)}</span>
-            </div>
-            <div class="card-body"><h3 class="card-title">${escapeHtml(t.title)}</h3><p class="card-note">${escapeHtml(note || '点击卡片编辑当日评估记录或调整顺序...')}</p></div>
-          </article>`;
+          <div class="card-row-wrap daily-row-wrap">
+            <article class="task-card" onclick="openEditModal('${escapeAttr(t.id)}')">
+              <div class="card-cover" style="background:${bg};">
+                <div class="card-top-line">
+                  <span class="card-code">${metaTag}</span>
+                  <button class="status-pill ${st.cls}" onclick="cycleStatus(event,'${escapeAttr(t.id)}')"><span class="pill-dot"></span>${st.label}</button>
+                </div>
+                <div class="card-hero-title">${escapeHtml(t.title)}</div>
+              </div>
+              <div class="card-body"></div>
+            </article>
+            ${reorderCol}
+          </div>`;
       }).join('') : `<div style="grid-column:1/-1;text-align:center;padding:32px;color:var(--text-sub);">暂无任务</div>`;
+    }
+
+    function openQuickMilestoneModal(id, ck = getActiveCycleKey()) {
+      const task = (appState.milestone || []).find(t => t.id === id);
+      if (!task) return;
+      const ev = getCycleMilestoneEval(task, ck);
+      document.getElementById('quickMilestoneId').value = id;
+      document.getElementById('quickMilestoneCycleKey').value = ck;
+      document.getElementById('quickMilestoneTitle').textContent = task.title;
+      document.getElementById('quickMilestoneNote').value = ev.note || '';
+      document.getElementById('quickMilestoneModal').classList.add('open');
+    }
+
+    function closeQuickMilestoneModal() {
+      document.getElementById('quickMilestoneModal').classList.remove('open');
+    }
+
+    function saveQuickMilestoneNote() {
+      const id = document.getElementById('quickMilestoneId').value;
+      const ck = document.getElementById('quickMilestoneCycleKey').value || getActiveCycleKey();
+      const note = document.getElementById('quickMilestoneNote').value.trim();
+      setCycleMilestoneEval(id, { note }, ck);
+      saveState();
+      closeQuickMilestoneModal();
+      renderTaskView();
+      showToast('已保存本阶段完成情况');
+    }
+
+    function openFullEditFromQuick() {
+      const id = document.getElementById('quickMilestoneId').value;
+      const ck = document.getElementById('quickMilestoneCycleKey').value || getActiveCycleKey();
+      closeQuickMilestoneModal();
+      openEditModal(id, 'milestone', ck);
     }
 
     function cycleStatus(event, id) {
@@ -1241,7 +1378,6 @@
       const ck = getActiveCycleKey();
       const prevCk = getPrevCycleKey(ck);
       ensureCycleBucket(ck, true);
-      
 
       const latest = appState.snapshots[0];
       document.getElementById('snapshotListBox').innerHTML = latest
@@ -1341,6 +1477,7 @@
         noteReadonlyBox.classList.add('hidden');
       }
       document.getElementById('orderActionsBox').style.display = 'inline-flex';
+      document.getElementById('topDeleteBtn').classList.remove('hidden');
       refreshOrderButtonsState(task.id, tab);
       document.getElementById('editModal').classList.add('open');
     }
@@ -1364,6 +1501,7 @@
       document.getElementById('editNoteReadonlyBox').classList.add('hidden');
       document.getElementById('editNoteLabel').textContent = isMilestone ? '本阶段完成情况' : `当日评估记录 / 备注（${selectedDailyDate}）`;
       document.getElementById('orderActionsBox').style.display = 'none';
+      document.getElementById('topDeleteBtn').classList.add('hidden');
       document.getElementById('editModal').classList.add('open');
     }
 
