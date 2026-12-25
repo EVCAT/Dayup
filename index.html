@@ -30,7 +30,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       background: var(--bg-paper);
       color: var(--text-main);
-      line-height: 1.5;
+      line-height: 1.45;
       -webkit-font-smoothing: antialiased;
       padding-bottom: 72px;
     }
@@ -136,8 +136,10 @@
     .section-title { font-size: 20px; font-weight: 800; }
     .section-count { font-size: 13px; color: var(--text-sub); margin-left: 8px; }
 
-    .cards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .card-row-wrap { display: flex; align-items: stretch; gap: 6px; min-width: 0; }
+    .cards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .card-row-wrap { display: flex; align-items: stretch; min-width: 0; }
+    .card-reorder-col { display: none !important; }
+
     .task-card {
       flex: 1;
       min-width: 0;
@@ -145,20 +147,64 @@
       border-radius: var(--radius-md);
       overflow: hidden;
       border: 1px solid var(--border);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.025);
       cursor: pointer;
       display: flex;
       flex-direction: column;
     }
+
+    /* 每日任务：白底扁平卡片，两行紧凑、垂直居中、左文右钮 */
     .daily-row-wrap .task-card {
-      background: transparent;
-      border: none;
-      box-shadow: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      min-height: 54px;
+      padding: 8px 12px;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
     .daily-row-wrap .card-cover {
-      border-radius: var(--radius-md);
-      height: 86px;
+      background: transparent !important;
+      color: var(--text-main);
+      padding: 0;
+      min-height: 0;
+      flex: 1;
+      min-width: 0;
+      justify-content: center;
+      gap: 2px;
     }
+    .daily-row-wrap .card-top-line {
+      justify-content: flex-start;
+      gap: 0;
+    }
+    .daily-row-wrap .card-code {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 1;
+      line-height: 1.2;
+    }
+    .daily-row-wrap .card-hero-title {
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .daily-row-wrap .card-body { display: none; }
+    .daily-row-wrap .status-pill {
+      align-self: center;
+      margin: 0;
+      min-height: 0;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      flex-shrink: 0;
+    }
+
+    /* 阶段任务：保留顶栏与双栏目标/完成情况 */
     .card-cover { min-height: 82px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; gap: 8px; }
     .card-top-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .card-code { font-size: 12px; font-weight: 700; opacity: 0.95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -176,7 +222,6 @@
     .pill-todo .pill-dot { background: #D1D5DB; }
 
     .card-body { padding: 12px 14px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
-    .daily-row-wrap .card-body { display: none; }
 
     .stage-sections { display: grid; gap: 6px; }
     .stage-mini-box { border-radius: 8px; padding: 7px 9px; font-size: 12px; border: 1px solid #E5E1D6; background: #fff; }
@@ -185,24 +230,6 @@
     .stage-mini-box.prev-box .stage-mini-label { color: var(--text-sub); }
     .stage-mini-text { white-space: pre-line; word-break: break-word; }
     .stage-mini-text.empty { color: #8A918D; }
-
-    .card-reorder-col { display: none; flex-direction: column; justify-content: center; gap: 4px; flex-shrink: 0; }
-    .card-order-btn {
-      width: 28px;
-      flex: 1;
-      min-height: 28px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text-main);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .card-order-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
     .cycle-controls {
       position: sticky; top: var(--sticky-top, 104px); z-index: 20;
@@ -304,32 +331,12 @@
       .cycle-controls { gap: 5px; padding: 8px; }
       .cycle-controls .btn-outline { padding: 5px 7px; font-size: 11.5px; white-space: nowrap; }
       .form-row-inline label { flex: 0 0 62px; font-size: 12.5px; }
-      .cards-grid { grid-template-columns: 1fr; gap: 10px; }
+      .cards-grid { grid-template-columns: 1fr; gap: 8px; }
 
-      .card-reorder-col { display: flex; }
-      .daily-row-wrap .card-cover {
-        height: auto;
-        min-height: 62px;
-        flex: 1;
-        padding: 8px 12px;
-        justify-content: center;
-        gap: 6px;
-      }
-      .daily-row-wrap .status-pill {
-        align-self: stretch;
-        border-radius: 10px;
-        padding: 0 12px;
-        margin: 4px 0;
-        min-height: 54px;
-        font-size: 12px;
-      }
+      .daily-row-wrap .task-card { min-height: 50px; padding: 7px 11px; }
+      .daily-row-wrap .card-hero-title { font-size: 13.5px; }
 
-      .milestone-row-wrap .card-cover {
-        height: auto;
-        min-height: 60px;
-        padding: 8px 12px;
-        gap: 6px;
-      }
+      .milestone-row-wrap .card-cover { height: auto; min-height: 60px; padding: 8px 12px; gap: 6px; }
       .milestone-row-wrap .card-body { padding: 9px 10px; gap: 6px; }
       .milestone-row-wrap .status-pill { padding: 3px 9px; font-size: 11px; }
 
@@ -578,6 +585,18 @@
       terracotta: 'linear-gradient(135deg, #7C2D12 0%, #B45309 100%)'
     };
 
+    const CATEGORY_COLORS = {
+      '语言与阅读': '#1E5B8A',
+      '思考与写作': '#B45309',
+      '体能与作息': '#186A48',
+      '生活与兴趣': '#6D3B73',
+      '认知与方向': '#1F4E78',
+      '表达与记录': '#B45309',
+      '人文与探索': '#246A56',
+      '生活技能与爱好': '#8A3E24',
+      '日常秩序': '#374151'
+    };
+
     const STATUS_MAP = {
       daily: {
         order: ['todo', 'doing', 'done'],
@@ -654,6 +673,11 @@
     let resizeRafId = null;
     let midnightTimer = null;
 
+    function getCategoryColor(category, theme) {
+      if (category && CATEGORY_COLORS[category]) return CATEGORY_COLORS[category];
+      const fallback = { forest: '#186A48', amber: '#B45309', slate: '#1E5B8A', plum: '#6D3B73', terracotta: '#8A3E24' };
+      return fallback[theme] || '#4B5563';
+    }
     function getLocalDateStr(d = new Date()) {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
@@ -1160,16 +1184,6 @@
       document.getElementById('editStatus').innerHTML = map.order.map(k => `<option value="${k}">${map[k].label}</option>`).join('');
     }
 
-    function reorderTaskAtIndex(tab, idx, delta) {
-      const tasks = appState[tab] || [];
-      const target = idx + delta;
-      if (idx < 0 || target < 0 || target >= tasks.length) return;
-      const [moved] = tasks.splice(idx, 1);
-      tasks.splice(target, 0, moved);
-      saveState();
-      renderTaskView();
-    }
-
     function renderTaskView() {
       if (currentTab === 'daily') ensureDailyLogBucket(selectedDailyDate);
       else ensureCycleBucket(getActiveCycleKey(), true);
@@ -1221,12 +1235,8 @@
         const stVal = getTaskEffectiveStatus(t);
         const st = map[stVal] || map.todo;
         const bg = THEMES[t.theme] || THEMES.forest;
-        const metaTag = `#${String(idx + 1).padStart(2, '0')} · ${escapeHtml(t.category || '未分类')}`;
-        const reorderCol = `
-          <div class="card-reorder-col">
-            <button type="button" class="card-order-btn" ${idx === 0 ? 'disabled' : ''} onclick="reorderTaskAtIndex('${currentTab}',${idx},-1)" aria-label="上移">↑</button>
-            <button type="button" class="card-order-btn" ${idx === tasks.length - 1 ? 'disabled' : ''} onclick="reorderTaskAtIndex('${currentTab}',${idx},1)" aria-label="下移">↓</button>
-          </div>`;
+        const catName = escapeHtml(t.category || '未分类');
+        const catColor = getCategoryColor(t.category, t.theme);
 
         if (currentTab === 'milestone') {
           const prevText = (getCycleMilestoneEval(t, prevCk).nextStage || '').trim();
@@ -1236,7 +1246,7 @@
               <article class="task-card" onclick="openQuickMilestoneModal('${escapeAttr(t.id)}','${escapeAttr(ck)}')">
                 <div class="card-cover" style="background:${bg};">
                   <div class="card-top-line">
-                    <span class="card-code">${metaTag}</span>
+                    <span class="card-code">#${String(idx + 1).padStart(2, '0')} · ${catName}</span>
                     <button class="status-pill ${st.cls}" onclick="cycleStatus(event,'${escapeAttr(t.id)}')"><span class="pill-dot"></span>${st.label}</button>
                   </div>
                   <div class="card-hero-title" onclick="event.stopPropagation();openEditModal('${escapeAttr(t.id)}','milestone','${escapeAttr(ck)}')">${escapeHtml(t.title)}</div>
@@ -1248,22 +1258,19 @@
                   </div>
                 </div>
               </article>
-              ${reorderCol}
             </div>`;
         }
         return `
           <div class="card-row-wrap daily-row-wrap">
             <article class="task-card" onclick="openEditModal('${escapeAttr(t.id)}')">
-              <div class="card-cover" style="background:${bg};">
+              <div class="card-cover">
                 <div class="card-top-line">
-                  <span class="card-code">${metaTag}</span>
-                  <button class="status-pill ${st.cls}" onclick="cycleStatus(event,'${escapeAttr(t.id)}')"><span class="pill-dot"></span>${st.label}</button>
+                  <span class="card-code" style="color:${catColor};">${catName}</span>
                 </div>
                 <div class="card-hero-title">${escapeHtml(t.title)}</div>
               </div>
-              <div class="card-body"></div>
+              <button class="status-pill ${st.cls}" onclick="cycleStatus(event,'${escapeAttr(t.id)}')"><span class="pill-dot"></span>${st.label}</button>
             </article>
-            ${reorderCol}
           </div>`;
       }).join('') : `<div style="grid-column:1/-1;text-align:center;padding:32px;color:var(--text-sub);">暂无任务</div>`;
     }
