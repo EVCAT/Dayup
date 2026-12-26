@@ -3,53 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>个人任务手帐 · 每日、阶段与任务统计</title>
+  <title>个人任务手帐 · 每日与阶段</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg-paper: #F6F4EE;
-      --bg-card: #FFFFFF;
-      --primary: #183D2D;
-      --primary-light: #265742;
-      --amber: #D98A2B;
-      --crimson: #B44C3A;
-      --pending: #9CA3AF;
-      --text-main: #1F2421;
-      --text-sub: #6B726E;
-      --border: #E2DFD5;
-      --shadow: 0 4px 16px rgba(24, 61, 45, 0.06);
-      --radius-lg: 16px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
-      --sticky-top: 104px;
+      --bg-paper: #F6F4EE; --bg-card: #FFFFFF; --primary: #183D2D; --primary-light: #265742;
+      --amber: #D98A2B; --crimson: #B44C3A; --pending: #9CA3AF; --text-main: #1F2421;
+      --text-sub: #6B726E; --border: #E2DFD5; --shadow: 0 4px 16px rgba(24, 61, 45, 0.06);
+      --radius-lg: 16px; --radius-md: 12px; --radius-sm: 8px; --sticky-top: 104px;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      background: var(--bg-paper);
-      color: var(--text-main);
-      line-height: 1.45;
-      -webkit-font-smoothing: antialiased;
-      padding-bottom: 72px;
-    }
-
+    body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; background: var(--bg-paper); color: var(--text-main); line-height: 1.45; -webkit-font-smoothing: antialiased; padding-bottom: 72px; }
     .container { max-width: 820px; margin: 0 auto; padding: 0 16px; }
-
-    header {
-      background: var(--bg-paper);
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      border-bottom: 1px solid var(--border);
-    }
-
+    header { background: var(--bg-paper); position: sticky; top: 0; z-index: 30; border-bottom: 1px solid var(--border); }
     .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 0 4px; gap: 8px; flex-wrap: wrap; }
     .brand-wrap, .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
     .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; color: var(--primary); }
     .brand-icon { width: 34px; height: 34px; background: var(--primary); color: #fff; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-
     .sync-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-sub); }
     .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pending); }
     .sync-badge.live { color: var(--primary); border-color: #BDE0CE; background: #F1F8F4; }
@@ -57,234 +27,109 @@
     .sync-badge.syncing .sync-dot { background: var(--amber); }
     .sync-badge.offline .sync-dot { background: var(--crimson); }
     .cloud-time { font-size: 11px; color: var(--text-sub); font-variant-numeric: tabular-nums; white-space: nowrap; margin-left: auto; }
-
-    .btn-ghost, .btn-outline, .btn-primary, .btn-save-now {
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      border-radius: 9px;
-      transition: border-color 0.15s, color 0.15s, background 0.15s, opacity 0.15s;
-    }
+    .btn-ghost, .btn-outline, .btn-primary, .btn-save-now { font-size: 12px; font-weight: 600; cursor: pointer; border-radius: 9px; transition: border-color .15s, color .15s, background .15s, opacity .15s; }
     .btn-ghost { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); padding: 7px 11px; }
     .btn-ghost:hover, .btn-outline:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
     .btn-save-now { background: var(--primary); color: #fff; border: 1px solid var(--primary); padding: 7px 12px; }
     .btn-save-now:hover { background: var(--primary-light); border-color: var(--primary-light); }
-    .btn-outline { background: #fff; color: var(--text-main); border: 1px solid var(--border); padding: 8px 12px; font-size: 13px; border-radius: var(--radius-sm); }
-    .btn-outline:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #fff; border: none; padding: 9px 15px; font-size: 13px; border-radius: var(--radius-sm); }
-
+    .btn-outline { background: #fff; color: var(--text-main); border: 1px solid var(--border); padding: 6px 10px; font-size: 12.5px; line-height: 1.2; border-radius: var(--radius-sm); }
+    .btn-outline:disabled { opacity: .4; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; border: none; padding: 8px 14px; font-size: 12.5px; border-radius: var(--radius-sm); }
     .tabs { display: flex; gap: 26px; padding-top: 2px; }
     .tab-btn { background: none; border: none; padding: 10px 4px; font-size: 15px; font-weight: 700; color: var(--text-sub); cursor: pointer; border-bottom: 2.5px solid transparent; }
     .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
-
-    .hero-card, .stats-page-card {
-      margin-top: 18px;
-      background: var(--bg-card);
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      overflow: hidden;
-    }
-
-    .stats-page-card { padding: 22px; overflow: visible; }
-
-    .hero-banner {
-      position: relative;
-      height: 140px;
-      background: linear-gradient(135deg, #123124 0%, #1E4A37 55%, #2C5E47 100%) center/cover no-repeat;
-      color: #fff;
-      padding: 22px 24px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      overflow: hidden;
-    }
+    .hero-card { margin-top: 18px; background: var(--bg-card); border-radius: var(--radius-lg); border: 1px solid var(--border); box-shadow: var(--shadow); overflow: hidden; }
+    .hero-banner { position: relative; height: 126px; background: linear-gradient(135deg, #123124 0%, #1E4A37 55%, #2C5E47 100%) center/cover no-repeat; color: #fff; padding: 14px 24px 18px; display: flex; flex-direction: column; justify-content: flex-start; overflow: hidden; }
     .hero-banner.has-custom-bg .hero-svg-bg { display: none; }
-    .hero-svg-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.9; }
-    .banner-upload-btn {
-      position: absolute; top: 14px; right: 14px; z-index: 4;
-      padding: 6px 11px; border-radius: 8px;
-      background: rgba(15, 36, 27, 0.58); border: 1px solid rgba(255, 255, 255, 0.28);
-      color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; backdrop-filter: blur(4px);
-    }
+    .hero-svg-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .9; }
+    .banner-upload-btn { position: absolute; top: 14px; right: 14px; z-index: 4; padding: 6px 11px; border-radius: 8px; background: rgba(15, 36, 27, .58); border: 1px solid rgba(255, 255, 255, .28); color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; backdrop-filter: blur(4px); }
     .hero-content { position: relative; z-index: 2; padding-right: 88px; }
     .hero-title { font-size: 24px; font-weight: 800; line-height: 1.25; letter-spacing: 1px; white-space: nowrap; }
-
-    .progress-section { padding: 18px 20px 20px; }
+    .progress-section { padding: 18px 20px; }
     .progress-header, .progress-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
     .progress-header { margin-bottom: 10px; }
     .scope-select { border: none; background: none; font-size: 15px; font-weight: 700; color: var(--text-main); cursor: pointer; outline: none; }
     .percent-big { font-size: 24px; font-weight: 800; color: var(--primary); font-variant-numeric: tabular-nums; }
     .progress-bar-track { width: 100%; height: 9px; background: #E5E7EB; border-radius: 99px; overflow: hidden; display: flex; }
-    .bar-done { background: var(--primary); height: 100%; transition: width 0.2s ease; }
-    .bar-secondary { height: 100%; transition: width 0.2s ease; }
+    .bar-done { background: var(--primary); height: 100%; transition: width .2s ease; }
+    .bar-secondary { height: 100%; transition: width .2s ease; }
     .bar-doing { background: var(--amber); }
     .bar-missed { background: var(--crimson); }
     .progress-meta { margin-top: 8px; font-size: 13px; color: var(--text-sub); }
-    .link-btn { color: var(--primary); font-weight: 600; text-decoration: underline; background: none; border: none; cursor: pointer; font-size: 13px; }
-
-    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--border); text-align: center; }
+    .link-btn { color: var(--primary); font-weight: 600; text-decoration: underline; background: none; border: none; cursor: pointer; font-size: 12.5px; line-height: 1.2; white-space: nowrap; }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border); text-align: center; }
     .stat-item { font-size: 13px; color: var(--text-sub); display: flex; align-items: center; justify-content: center; gap: 6px; }
     .stat-item strong { font-size: 20px; color: var(--text-main); font-weight: 800; font-variant-numeric: tabular-nums; }
     .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-    .dot-todo { background: var(--pending); }
-    .dot-doing { background: var(--amber); }
-    .dot-missed { background: var(--crimson); }
-    .dot-done { background: var(--primary); }
-
-    .section-header { display: flex; justify-content: space-between; align-items: baseline; margin: 24px 0 12px; }
+    .dot-todo { background: var(--pending); } .dot-doing { background: var(--amber); } .dot-missed { background: var(--crimson); } .dot-done { background: var(--primary); }
+    .collapsible-checkin { border-top: 1px solid var(--border); background: #FAF9F5; }
+    .collapsible-trigger { width: 100%; background: none; border: none; padding: 13px 20px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700; color: var(--primary); cursor: pointer; }
+    .collapsible-arrow { font-size: 12px; transition: transform .2s ease; }
+    .collapsible-checkin.open .collapsible-arrow { transform: rotate(180deg); }
+    .collapsible-body { padding: 0 20px 18px; }
+    .collapsible-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .collapsible-desc { font-size: 12.5px; color: var(--text-sub); }
+    .section-header { display: flex; flex-direction: column; gap: 8px; margin: 22px 0 12px; }
+    .section-top-line { display: flex; align-items: baseline; gap: 8px; }
     .section-title { font-size: 20px; font-weight: 800; }
-    .section-count { font-size: 13px; color: var(--text-sub); margin-left: 8px; }
-
+    .section-count { font-size: 13px; color: var(--text-sub); }
+    .section-toolbar { position: sticky; top: var(--sticky-top); z-index: 20; background: var(--bg-paper); padding: 8px 0; margin: 0 -4px; padding-left: 4px; padding-right: 4px; border-bottom: 1px solid rgba(226, 223, 213, .75); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .section-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .inline-nav-bar { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .inline-nav-bar .btn-outline { padding: 5px 9px; font-size: 12.5px; line-height: 1.2; }
+    .inline-nav-bar input[type="date"] { padding: 4.5px 7px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: #fff; font-size: 12.5px; line-height: 1.2; max-width: 138px; }
+    .cycle-preset-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .category-group { margin-bottom: 16px; }
+    .category-heading { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; color: var(--primary); margin: 2px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #E8E4D8; }
+    .category-num { font-size: 12px; font-weight: 800; color: #fff; background: var(--primary); padding: 2px 7px; border-radius: 6px; font-variant-numeric: tabular-nums; }
     .cards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .card-row-wrap { display: flex; align-items: stretch; min-width: 0; }
-    .card-reorder-col { display: none !important; }
-
-    .task-card {
-      flex: 1;
-      min-width: 0;
-      background: var(--bg-card);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      border: 1px solid var(--border);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.025);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* 每日任务：白底扁平卡片，两行紧凑、垂直居中、左文右钮 */
-    .daily-row-wrap .task-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      min-height: 54px;
-      padding: 8px 12px;
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .daily-row-wrap .card-cover {
-      background: transparent !important;
-      color: var(--text-main);
-      padding: 0;
-      min-height: 0;
-      flex: 1;
-      min-width: 0;
-      justify-content: center;
-      gap: 2px;
-    }
-    .daily-row-wrap .card-top-line {
-      justify-content: flex-start;
-      gap: 0;
-    }
-    .daily-row-wrap .card-code {
-      font-size: 11px;
-      font-weight: 700;
-      opacity: 1;
-      line-height: 1.2;
-    }
-    .daily-row-wrap .card-hero-title {
-      color: var(--text-main);
-      font-size: 14px;
-      font-weight: 700;
-      line-height: 1.25;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .task-card { flex: 1; min-width: 0; background: var(--bg-paper); border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0, 0, 0, .025); cursor: pointer; display: flex; flex-direction: column; }
+    .daily-row-wrap .task-card { min-height: 54px; padding: 8px 12px; flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; }
+    .daily-row-wrap .card-cover { background: transparent !important; color: var(--text-main); padding: 0; min-height: 0; flex: 1; min-width: 0; justify-content: center; gap: 2px; }
+    .daily-row-wrap .card-top-line { justify-content: flex-start; gap: 6px; }
+    .daily-row-wrap .card-index-badge { font-size: 11px; font-weight: 800; color: var(--primary); background: #EEF4F0; padding: 1px 6px; border-radius: 5px; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .daily-row-wrap .card-code { font-size: 11px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .daily-row-wrap .card-hero-title { color: var(--text-main); font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .daily-row-wrap .card-body { display: none; }
-    .daily-row-wrap .status-pill {
-      align-self: center;
-      margin: 0;
-      min-height: 0;
-      padding: 4px 10px;
-      border-radius: 99px;
-      font-size: 11.5px;
-      flex-shrink: 0;
-    }
-
-    /* 阶段任务：保留顶栏与双栏目标/完成情况 */
-    .card-cover { min-height: 82px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; gap: 8px; }
+    .daily-row-wrap .status-pill { align-self: center; margin: 0; min-height: 36px; padding: 6px 12px; border-radius: 99px; font-size: 12px; flex-shrink: 0; }
+    .card-cover { min-height: 54px; padding: 7px 11px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; gap: 4px; }
+    .milestone-row-wrap .card-cover { min-height: 66px; padding: 8px 11px 11px; gap: 2px; justify-content: flex-start; }
     .card-top-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .card-code { font-size: 12px; font-weight: 700; opacity: 0.95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .card-hero-title { font-size: 16.5px; font-weight: 800; line-height: 1.25; color: #fff; cursor: pointer; }
-
-    .status-pill { padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; border: none; cursor: pointer; flex-shrink: 0; }
-    .pill-done { background: rgba(24, 61, 45, 0.92); color: #fff; }
-    .pill-doing { background: rgba(217, 138, 43, 0.96); color: #fff; }
-    .pill-missed { background: rgba(180, 76, 58, 0.95); color: #fff; }
-    .pill-todo { background: rgba(31, 36, 33, 0.78); color: #F3F4F6; }
-    .pill-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-    .pill-done .pill-dot { background: #6EE7B7; }
-    .pill-doing .pill-dot { background: #FDE68A; }
-    .pill-missed .pill-dot { background: #FECACA; }
-    .pill-todo .pill-dot { background: #D1D5DB; }
-
-    .card-body { padding: 12px 14px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
-
+    .card-code { font-size: 11.5px; font-weight: 700; opacity: .95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-hero-title { font-family: inherit; font-size: 15px; font-weight: 400; line-height: 1.3; color: #fff; cursor: pointer; white-space: normal; word-break: break-word; overflow-wrap: anywhere; }
+    .milestone-row-wrap .card-hero-title { padding-right: 76px; font-size: 14px; }
+    .status-pill { min-height: 30px; padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; border: none; cursor: pointer; flex-shrink: 0; }
+    .pill-done { background: rgba(24, 61, 45, .94); color: #fff; } .pill-doing { background: rgba(217, 138, 43, .96); color: #fff; }
+    .pill-missed { background: rgba(180, 76, 58, .96); color: #fff; } .pill-todo { background: rgba(31, 36, 33, .82); color: #F3F4F6; }
+    .pill-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .pill-done .pill-dot { background: #6EE7B7; } .pill-doing .pill-dot { background: #FDE68A; } .pill-missed .pill-dot { background: #FECACA; } .pill-todo .pill-dot { background: #D1D5DB; }
+    .card-body { padding: 10px 12px; flex: 1; display: flex; flex-direction: column; gap: 7px; cursor: default; }
     .stage-sections { display: grid; gap: 6px; }
-    .stage-mini-box { border-radius: 8px; padding: 7px 9px; font-size: 12px; border: 1px solid #E5E1D6; background: #fff; }
+    .stage-mini-box { border-radius: 8px; padding: 6px 8px; font-size: 12px; border: 1px solid #E5E1D6; background: #fff; }
     .stage-mini-box.prev-box { background: #F3F2EC; border-style: dashed; }
-    .stage-mini-label { font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 2px; display: block; }
+    .stage-mini-label { font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 3px; display: block; }
     .stage-mini-box.prev-box .stage-mini-label { color: var(--text-sub); }
     .stage-mini-text { white-space: pre-line; word-break: break-word; }
     .stage-mini-text.empty { color: #8A918D; }
-
-    .cycle-controls {
-      position: sticky; top: var(--sticky-top, 104px); z-index: 20;
-      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-      margin-bottom: 16px; padding: 10px 12px;
-      background: var(--bg-paper); border-radius: var(--radius-sm);
-      border: 1px solid var(--border); box-shadow: 0 4px 12px rgba(24, 61, 45, 0.06); font-size: 13px;
-    }
-    .daily-cycle-bar { flex-wrap: nowrap; gap: 6px; padding: 8px; }
-    .daily-cycle-bar .btn-outline { padding: 6px 8px; font-size: 12px; white-space: nowrap; flex-shrink: 0; }
-    .daily-cycle-bar input[type="date"] { padding: 5px 6px; font-size: 12px; margin-left: auto; max-width: 142px; text-align: center; }
-    .cycle-controls input[type="date"] { padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: #fff; font-size: 13px; }
-    .cycle-preset-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .stage-inline-textarea { width: 100%; border: 1px solid #DDD8CA; border-radius: 6px; padding: 5px 8px; font-size: 12.5px; line-height: 1.45; font-family: inherit; color: var(--text-main); background: #FFFFFF; resize: vertical; min-height: 30px; max-height: 340px; overflow-y: auto; display: block; }
+    .stage-inline-textarea:focus { outline: none; border-color: var(--primary); background: #FFFFFF; }
     .form-row-inline { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
     .form-row-inline label { flex: 0 0 68px; font-size: 13px; font-weight: 600; margin-bottom: 0; white-space: nowrap; }
     .form-row-inline .form-control { flex: 1; min-width: 0; padding: 7px 10px; font-size: 13.5px; }
-
-    .stats-page-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
-    .stats-page-title { font-size: 22px; font-weight: 800; }
-    .stats-page-desc { font-size: 13px; color: var(--text-sub); margin-top: 4px; }
-
     .matrix-scroll { overflow-x: auto; }
-    .matrix-table { width: 100%; border-collapse: collapse; min-width: 540px; font-size: 14px; }
-    .matrix-table th { text-align: left; padding: 10px 8px; border-bottom: 1.5px solid var(--border); font-size: 13px; }
-    .matrix-table td { padding: 11px 8px; border-bottom: 1px solid #EFECE3; vertical-align: middle; }
+    .matrix-table { width: 100%; border-collapse: collapse; min-width: 520px; font-size: 13.5px; }
+    .matrix-table th { text-align: left; padding: 8px 6px; border-bottom: 1.5px solid var(--border); font-size: 12.5px; }
+    .matrix-table td { padding: 9px 6px; border-bottom: 1px solid #EFECE3; vertical-align: middle; }
     .matrix-table tr:last-child td { border-bottom: none; }
-
     .week-group { display: inline-flex; align-items: center; gap: 3px; }
     .mobile-w2-group { display: none; }
     .day-sq { width: 13px; height: 13px; border-radius: 2.5px; border: 1.5px solid #374151; background: #fff; cursor: pointer; padding: 0; }
     .day-sq.checked { background: #1F2421; border-color: #1F2421; }
     .count-ratio { font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; white-space: nowrap; }
-
-    .milestone-log-list { margin-top: 12px; display: grid; gap: 12px; }
-    .milestone-log-item { padding: 14px 16px; border-radius: var(--radius-md); background: var(--bg-paper); border: 1px solid var(--border); display: grid; grid-template-columns: minmax(140px, 0.9fr) minmax(240px, 2.1fr) auto; align-items: start; gap: 14px; }
-    .tri-stage-grid { display: grid; gap: 7px; }
-    .eval-box { background: #fff; border: 1px solid #E5E1D6; border-radius: var(--radius-sm); padding: 8px 11px; font-size: 12.5px; white-space: pre-line; word-break: break-word; cursor: pointer; }
-    .eval-box:hover { border-color: var(--primary); }
-    .eval-box.readonly { background: #F2F0EA; border-style: dashed; cursor: default; }
-    .eval-box.empty { color: #8A918D; }
-    .eval-label { display: block; font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 2px; }
-    .eval-box.readonly .eval-label { color: var(--text-sub); }
-
-    .stage-status-switch { display: inline-flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
-    .stage-st-btn { padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; border: 1px solid #D1D5DB; background: #fff; color: var(--text-sub); cursor: pointer; }
-    .stage-st-btn.active.st-todo { background: #4B5563; border-color: #4B5563; color: #fff; }
-    .stage-st-btn.active.st-missed { background: var(--crimson); border-color: var(--crimson); color: #fff; }
-    .stage-st-btn.active.st-done { background: var(--primary); border-color: var(--primary); color: #fff; }
-
-    .latest-archive-footer { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--border); }
-    .snapshot-item { padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-paper); font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-
-    .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 19, 0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 19, .55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal-overlay.open { display: flex; }
-    .modal-card { background: var(--bg-card); width: 100%; max-width: 500px; border-radius: var(--radius-lg); padding: 20px 22px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2); max-height: 86dvh; overflow-y: auto; }
+    .modal-card { background: var(--bg-card); width: 100%; max-width: 520px; border-radius: var(--radius-lg); padding: 20px 22px; box-shadow: 0 20px 40px rgba(0, 0, 0, .2); max-height: 86dvh; overflow-y: auto; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
     .modal-header-actions { display: inline-flex; align-items: center; gap: 8px; }
     .close-btn { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--text-sub); line-height: 1; }
@@ -294,55 +139,29 @@
     .modal-prev-box { padding: 9px 12px; border-radius: var(--radius-sm); background: #F2F0EA; border: 1px dashed #D1CEC3; font-size: 13px; white-space: pre-line; }
     .modal-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
     .order-group { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-
-    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--primary); color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 100; }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--primary); color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 100; }
     .toast.show { opacity: 1; }
     .hidden { display: none !important; }
-
-    @media (max-width: 720px) { .milestone-log-item { grid-template-columns: 1fr; } }
     @media (max-width: 640px) {
-      .stats-page-card { padding: 16px 14px; }
-      .matrix-scroll { overflow-x: visible; }
-      .matrix-table, .matrix-table tbody { display: block; min-width: 0; }
-      .matrix-table thead { display: none; }
+      .matrix-scroll { overflow-x: visible; } .matrix-table, .matrix-table tbody { display: block; min-width: 0; } .matrix-table thead { display: none; }
       .matrix-table tbody { display: grid; gap: 8px; }
       .matrix-table tr { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "title ratio" "weeks weeks"; gap: 6px 8px; padding: 9px 10px; border: 1px solid #E5E1D6; border-radius: 10px; background: var(--bg-paper); }
-      .matrix-table td { border: none; padding: 0; }
-      .matrix-table td.matrix-title { grid-area: title; font-size: 13.5px; }
-      .matrix-table td.count-ratio { grid-area: ratio; font-size: 12.5px; }
-      .matrix-table tr td:nth-child(2) { grid-area: weeks; display: flex; width: 100%; }
-      .matrix-table tr td:nth-child(3) { display: none; }
-      .mobile-weeks-wrap { display: flex; gap: 10px; width: 100%; }
-      .mobile-w2-group { display: grid; }
-      .week-group { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; flex: 1; }
-      .day-sq { width: 100%; height: 18px; border-radius: 3px; }
+      .matrix-table td { border: none; padding: 0; } .matrix-table td.matrix-title { grid-area: title; font-size: 13.5px; } .matrix-table td.count-ratio { grid-area: ratio; font-size: 12.5px; }
+      .matrix-table tr td:nth-child(2) { grid-area: weeks; display: flex; width: 100%; } .matrix-table tr td:nth-child(3) { display: none; }
+      .mobile-weeks-wrap { display: flex; gap: 10px; width: 100%; } .mobile-w2-group { display: grid; }
+      .week-group { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; flex: 1; } .day-sq { width: 100%; height: 18px; border-radius: 3px; }
     }
     @media (max-width: 560px) {
-      .top-bar { padding: 8px 0 4px; gap: 4px; }
-      .brand { font-size: 16px; gap: 6px; }
-      .brand-icon { width: 26px; height: 26px; }
-      .sync-badge { font-size: 10.5px; padding: 2px 7px; gap: 4px; }
-      .cloud-time { font-size: 10px; }
+      .top-bar { padding: 8px 0 4px; gap: 4px; } .brand { font-size: 16px; gap: 6px; } .brand-icon { width: 26px; height: 26px; }
+      .sync-badge { font-size: 10.5px; padding: 2px 7px; gap: 4px; } .cloud-time { font-size: 10px; }
       .top-actions .btn-save-now, .top-actions .btn-ghost { padding: 5px 8px; font-size: 11px; }
-      .tabs { gap: 18px; }
-      .tab-btn { font-size: 14px; padding: 8px 2px; }
-      .hero-banner { height: 116px; }
-      .hero-title { font-size: 20px; letter-spacing: 0.5px; }
-      .cycle-controls { gap: 5px; padding: 8px; }
-      .cycle-controls .btn-outline { padding: 5px 7px; font-size: 11.5px; white-space: nowrap; }
-      .form-row-inline label { flex: 0 0 62px; font-size: 12.5px; }
-      .cards-grid { grid-template-columns: 1fr; gap: 8px; }
-
-      .daily-row-wrap .task-card { min-height: 50px; padding: 7px 11px; }
-      .daily-row-wrap .card-hero-title { font-size: 13.5px; }
-
-      .milestone-row-wrap .card-cover { height: auto; min-height: 60px; padding: 8px 12px; gap: 6px; }
-      .milestone-row-wrap .card-body { padding: 9px 10px; gap: 6px; }
-      .milestone-row-wrap .status-pill { padding: 3px 9px; font-size: 11px; }
-
-      .modal-card { max-height: 82dvh; padding: 16px; }
-      .modal-footer .order-group { display: none; }
-      .modal-footer { justify-content: flex-end; }
+      .tabs { gap: 18px; } .tab-btn { font-size: 14px; padding: 8px 2px; }
+      .hero-banner { height: 112px; padding: 12px 18px 14px; } .hero-title { font-size: 20px; letter-spacing: .5px; }
+      .form-row-inline label { flex: 0 0 62px; font-size: 12.5px; } .cards-grid { grid-template-columns: 1fr; gap: 8px; }
+      .daily-row-wrap .task-card { min-height: 50px; padding: 7px 11px; } .daily-row-wrap .card-hero-title { font-size: 13.5px; }
+      .milestone-row-wrap .card-cover { min-height: 60px; padding: 7px 10px 9px; gap: 2px; } .milestone-row-wrap .card-hero-title { padding-right: 72px; font-size: 13.5px; }
+      .milestone-row-wrap .card-body { padding: 8px 9px; gap: 6px; } .milestone-row-wrap .status-pill { min-height: 28px; padding: 3px 9px; font-size: 11.5px; }
+      .modal-card { max-height: 82dvh; padding: 16px; } .modal-footer .order-group { display: none; } .modal-footer { justify-content: flex-end; }
     }
   </style>
 </head>
@@ -352,14 +171,7 @@
       <div class="top-bar">
         <div class="brand-wrap">
           <div class="brand">
-            <div class="brand-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <rect x="4" y="3" width="16" height="18" rx="3"></rect>
-                <line x1="8" y1="8" x2="16" y2="8"></line>
-                <line x1="8" y1="12" x2="16" y2="12"></line>
-                <line x1="8" y1="16" x2="12" y2="16"></line>
-              </svg>
-            </div>
+            <div class="brand-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="3" width="16" height="18" rx="3"></rect><line x1="8" y1="8" x2="16" y2="8"></line><line x1="8" y1="12" x2="16" y2="12"></line><line x1="8" y1="16" x2="12" y2="16"></line></svg></div>
             <span>任务手帐</span>
           </div>
           <span class="sync-badge" id="syncBadge"><span class="sync-dot"></span><span id="syncText">本地模式</span></span>
@@ -374,1250 +186,480 @@
       <nav class="tabs">
         <button class="tab-btn active" id="tab-daily" onclick="switchTab('daily')">每日任务</button>
         <button class="tab-btn" id="tab-milestone" onclick="switchTab('milestone')">阶段任务</button>
-        <button class="tab-btn" id="tab-stats" onclick="switchTab('stats')">任务统计</button>
       </nav>
     </div>
   </header>
 
   <main class="container">
-    <div id="view-tasks">
-      <section class="hero-card">
-        <div class="hero-banner" id="heroBanner">
-          <label class="banner-upload-btn">更换图片<input type="file" accept="image/*" style="display:none" onchange="uploadHeroBannerImage(event)" /></label>
-          <svg class="hero-svg-bg" viewBox="0 0 600 200" preserveAspectRatio="none">
-            <path d="M260 200 L390 65 L520 200 Z" fill="rgba(255,255,255,0.07)"/>
-            <path d="M362 94 L390 65 L418 94 L403 102 L390 91 L377 102 Z" fill="rgba(255,255,255,0.22)"/>
-            <path d="M0 158 Q 220 145, 600 165" stroke="rgba(255,255,255,0.25)" stroke-width="2" fill="none" stroke-dasharray="6 4"/>
-            <circle cx="520" cy="48" r="24" fill="rgba(217,138,43,0.22)"/>
-          </svg>
-          <div class="hero-content">
-            <h1 class="hero-title" id="heroTitle">每日任务执行手帐</h1>
-          </div>
-        </div>
-
-        <div class="progress-section">
-          <div class="progress-header">
-            <select id="scopeSelect" class="scope-select" onchange="renderTaskView()"><option value="ALL">当前板块总完成率 ▾</option></select>
-            <span class="percent-big" id="percentText">0.0%</span>
-          </div>
-          <div class="progress-bar-track">
-            <div class="bar-done" id="barDone" style="width:0%"></div>
-            <div class="bar-secondary bar-doing" id="barSecondary" style="width:0%"></div>
-          </div>
-          <div class="progress-meta">
-            <span id="fractionText">0 / 0</span>
-            <span id="progressDateHint">按当前所选日期统计</span>
-          </div>
-          <div class="stats-row" id="statsRow"></div>
-        </div>
-      </section>
-
-      <div class="section-header">
-        <div><span class="section-title" id="listSectionTitle">每日任务</span><span class="section-count" id="visibleCount">0 项</span></div>
-        <button class="link-btn" onclick="openNewModal()">+ 新增任务</button>
+    <section class="hero-card">
+      <div class="hero-banner" id="heroBanner">
+        <label class="banner-upload-btn">更换图片<input type="file" accept="image/*" style="display:none" onchange="uploadHeroBannerImage(event)" /></label>
+        <svg class="hero-svg-bg" viewBox="0 0 600 200" preserveAspectRatio="none">
+          <path d="M260 200 L390 65 L520 200 Z" fill="rgba(255,255,255,0.07)"/>
+          <path d="M362 94 L390 65 L418 94 L403 102 L390 91 L377 102 Z" fill="rgba(255,255,255,0.22)"/>
+          <path d="M0 158 Q 220 145, 600 165" stroke="rgba(255,255,255,0.25)" stroke-width="2" fill="none" stroke-dasharray="6 4"/>
+          <circle cx="520" cy="48" r="24" fill="rgba(217,138,43,0.22)"/>
+        </svg>
+        <div class="hero-content"><h1 class="hero-title" id="heroTitle">每日任务执行手帐</h1></div>
       </div>
+      <div class="progress-section">
+        <div class="progress-header">
+          <select id="scopeSelect" class="scope-select" onchange="renderTaskView()"><option value="ALL">当前板块总完成率 ▾</option></select>
+          <span class="percent-big" id="percentText">0.0%</span>
+        </div>
+        <div class="progress-bar-track"><div class="bar-done" id="barDone" style="width:0%"></div><div class="bar-secondary bar-doing" id="barSecondary" style="width:0%"></div></div>
+        <div class="progress-meta"><span id="fractionText">0 / 0</span><span id="progressDateHint">按当前所选日期统计</span></div>
+        <div class="stats-row" id="statsRow"></div>
+      </div>
+      <div class="collapsible-checkin" id="dailyCheckinCollapse">
+        <button type="button" class="collapsible-trigger" aria-expanded="false" onclick="toggleCheckinCollapse()"><span>每日任务打卡统计（14天）</span><span class="collapsible-arrow">▾</span></button>
+        <div class="collapsible-body hidden" id="dailyCheckinBody">
+          <div class="collapsible-top"><p class="collapsible-desc" id="cycleRangeDesc">统计周期按 14 天展示，点击方块即可切换完成状态。</p><button type="button" class="btn-primary" onclick="copyBiweeklyReportMaterial()">复制双周复盘素材</button></div>
+          <div class="inline-nav-bar" style="margin-bottom:10px;">
+            <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="prev" onclick="shiftCycle(-14)">上两周</button>
+            <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="current" onclick="resetCycleToCurrent()">本阶段 <span class="cycle-btn-range">12月13日-12月26日</span></button>
+            <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="next" onclick="shiftCycle(14)">下两周</button>
+          </div>
+          <div class="matrix-scroll">
+            <table class="matrix-table">
+              <thead><tr><th style="width:34%;">每日任务</th><th id="week1Header" style="width:27%;">第 1 周</th><th id="week2Header" style="width:27%;">第 2 周</th><th style="width:12%;text-align:right;">完成</th></tr></thead>
+              <tbody id="checkinMatrixBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
 
-      <div id="dailyNavWrapper">
-        <div class="cycle-controls daily-cycle-bar">
+    <div class="section-header">
+      <div class="section-top-line"><span class="section-title" id="listSectionTitle">每日任务</span><span class="section-count" id="visibleCount">0 项</span></div>
+      <div class="section-toolbar">
+        <div id="dailyNavWrapper" class="inline-nav-bar">
           <button type="button" class="btn-outline" onclick="shiftDailyDate(-1)">←上一日</button>
-          <button type="button" class="btn-outline cycle-preset-btn" data-daily-preset="today" onclick="resetDailyToToday()">当日</button>
+          <button type="button" class="btn-outline cycle-preset-btn" data-daily-preset="today" onclick="resetDailyToToday()">本日</button>
           <button type="button" class="btn-outline" onclick="shiftDailyDate(1)">下一日→</button>
           <input type="date" id="dailyDatePicker" aria-label="选择日期" onchange="changeDailyDate(this.value)" />
+          <button type="button" class="link-btn" onclick="openNewModal()">+ 新建任务</button>
         </div>
+        <div id="milestoneCycleWrapper" class="inline-nav-bar hidden">
+          <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="prev" onclick="shiftCycle(-14)">上两周</button>
+          <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="current" onclick="resetCycleToCurrent()">本阶段 <span class="cycle-btn-range">12月13日-12月26日</span></button>
+          <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="next" onclick="shiftCycle(14)">下两周</button>
+          <button type="button" class="link-btn" onclick="openNewModal()">+ 新建任务</button>
+        </div>
+        <div class="section-actions"><button type="button" class="btn-outline" id="sortModeBtn" onclick="toggleSortMode()">排列方式：按序号</button></div>
       </div>
-
-      <div id="milestoneCycleWrapper" class="hidden">
-        <div class="cycle-controls">
-          <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="prev" onclick="shiftCycle(-14)">上两周</button>
-          <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="current" onclick="resetCycleToCurrent()">本阶段 <span class="cycle-btn-range">12月13日-12月26日</span></button>
-          <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="next" onclick="shiftCycle(14)">下两周</button>
-        </div>
-      </div>
-
-      <div class="cards-grid" id="cardsGrid"></div>
     </div>
-
-    <div id="view-stats" class="hidden">
-      <section class="stats-page-card">
-        <div class="stats-page-top">
-          <div>
-            <h2 class="stats-page-title">每日任务打卡表</h2>
-            <p class="stats-page-desc" id="cycleRangeDesc">统计周期按 14 天展示，每周之间留空一格。点击方块即可切换完成状态（■ 表示完成，□ 表示未完成或进行中）。</p>
-          </div>
-          <button class="btn-primary" onclick="copyBiweeklyReportMaterial()">复制双周复盘素材</button>
-        </div>
-
-        <div class="cycle-controls">
-          <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="prev" onclick="shiftCycle(-14)">上两周</button>
-          <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="current" onclick="resetCycleToCurrent()">本阶段 <span class="cycle-btn-range">12月13日-12月26日</span></button>
-          <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="next" onclick="shiftCycle(14)">下两周</button>
-        </div>
-
-        <div class="matrix-scroll">
-          <table class="matrix-table">
-            <thead>
-              <tr>
-                <th style="width:34%;">每日任务</th>
-                <th id="week1Header" style="width:27%;">第 1 周</th>
-                <th id="week2Header" style="width:27%;">第 2 周</th>
-                <th style="width:12%;text-align:right;">完成</th>
-              </tr>
-            </thead>
-            <tbody id="checkinMatrixBody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="stats-page-card" id="stageComparisonCard">
-        <div class="stats-page-top">
-          <div>
-            <h2 class="stats-page-title">阶段任务双周自评</h2>
-            <p class="stats-page-desc">进入新周期时自动重置完成状态；“本阶段目标”自动填入上一阶段“下阶段目标”（只读），“本阶段完成情况”请前往阶段任务页面修改，“下阶段目标”可在此填写。</p>
-          </div>
-          <button class="btn-primary" onclick="saveBiweeklySnapshot()">保存本周期自评快照</button>
-        </div>
-
-        <div class="cycle-controls">
-          <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="prev" onclick="shiftCycle(-14)">上两周</button>
-          <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="current" onclick="resetCycleToCurrent()">本阶段 <span class="cycle-btn-range">12月13日-12月26日</span></button>
-          <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="next" onclick="shiftCycle(14)">下两周</button>
-        </div>
-
-        <div class="milestone-log-list" id="milestoneComparisonList"></div>
-        <div class="latest-archive-footer" id="snapshotListBox"></div>
-      </section>
-    </div>
+    <div id="cardsGrid"></div>
   </main>
 
   <div class="modal-overlay" id="editModal">
     <div class="modal-card">
       <div class="modal-header">
         <h3 id="modalHeading" style="font-size:18px;font-weight:800;">任务手帐详情</h3>
-        <div class="modal-header-actions">
-          <button type="button" id="topDeleteBtn" class="btn-outline hidden" style="color:#B91C1C;padding:5px 9px;font-size:12px;" onclick="deleteCurrentTask()">删除此项</button>
-          <button class="close-btn" onclick="closeModal()">&times;</button>
-        </div>
+        <div class="modal-header-actions"><button type="button" id="topDeleteBtn" class="btn-outline hidden" style="color:#B91C1C;padding:5px 9px;font-size:12px;" onclick="deleteCurrentTask()">删除此项</button><button class="close-btn" onclick="closeModal()">&times;</button></div>
       </div>
-      <input type="hidden" id="editId" />
-      <input type="hidden" id="editTargetTab" />
-      <input type="hidden" id="editCycleKey" />
-      <input type="hidden" id="editDailyDate" />
+      <input type="hidden" id="editId" /><input type="hidden" id="editTargetTab" /><input type="hidden" id="editCycleKey" /><input type="hidden" id="editDailyDate" />
       <div class="form-row-inline"><label for="editTitle">任务名称</label><input type="text" id="editTitle" class="form-control" /></div>
       <div class="form-row-inline"><label for="editCategory">所属分类</label><input type="text" id="editCategory" class="form-control" /></div>
       <div class="form-row-inline"><label for="editStatus">当前状态</label><select id="editStatus" class="form-control"></select></div>
       <div class="form-row-inline">
         <label for="editTheme">封面色调</label>
         <select id="editTheme" class="form-control">
-          <option value="forest">墨绿森林</option>
-          <option value="amber">暖阳琥珀</option>
-          <option value="slate">深海青灰</option>
-          <option value="plum">暮色绛紫</option>
-          <option value="terracotta">陶土赤褐</option>
+          <option value="forest">墨绿森林</option><option value="amber">暖阳琥珀</option><option value="slate">深海青灰</option><option value="plum">暮色绛紫</option><option value="terracotta">陶土赤褐</option>
         </select>
       </div>
-      <div class="form-group" id="prevStageGroup" style="display:none;">
-        <label>本阶段目标（自动填入上一阶段“下阶段目标”）</label>
-        <div class="modal-prev-box" id="editPrevStageText">暂无</div>
-      </div>
-      <div class="form-group" id="editNoteGroup">
-        <label id="editNoteLabel">本阶段完成情况</label>
-        <textarea id="editNote" rows="4" class="form-control" placeholder="填写本阶段完成情况、卡点或备注..."></textarea>
-        <div class="modal-prev-box hidden" id="editNoteReadonlyBox">暂无</div>
-      </div>
-      <div class="form-group" id="nextStageGroup" style="display:none;">
-        <label>下阶段目标（填写后将自动填入下一阶段的“本阶段目标”）</label>
-        <textarea id="editNextStage" rows="3" class="form-control" placeholder="填写对下阶段的目标或要求..."></textarea>
-      </div>
+      <div class="form-group" id="prevStageGroup" style="display:none;"><label>本阶段目标（自动填入上一阶段“下阶段目标”）</label><div class="modal-prev-box" id="editPrevStageText">暂无</div></div>
+      <div class="form-group" id="editNoteGroup"><label id="editNoteLabel">本阶段完成情况</label><textarea id="editNote" rows="4" class="form-control" placeholder="填写本阶段完成情况、卡点或备注..."></textarea><div class="modal-prev-box hidden" id="editNoteReadonlyBox">暂无</div></div>
+      <div class="form-group" id="nextStageGroup" style="display:none;"><label>下阶段目标（填写后将自动填入下一阶段的“本阶段目标”）</label><textarea id="editNextStage" rows="3" class="form-control" placeholder="填写对下阶段的目标或要求..."></textarea></div>
       <div class="modal-footer">
-        <div class="order-group" id="orderActionsBox">
-          <button type="button" id="moveUpBtn" class="btn-outline" onclick="moveCurrentTask(-1)">↑ 上移</button>
-          <button type="button" id="moveDownBtn" class="btn-outline" onclick="moveCurrentTask(1)">↓ 下移</button>
-        </div>
-        <div style="display:flex;gap:8px;margin-left:auto;">
-          <button type="button" class="btn-outline" onclick="closeModal()">取消</button>
-          <button type="button" class="btn-primary" onclick="saveModalTask()">保存修改</button>
-        </div>
+        <div class="order-group" id="orderActionsBox"><button type="button" id="moveUpBtn" class="btn-outline" onclick="moveCurrentTask(-1)">↑ 上移</button><button type="button" id="moveDownBtn" class="btn-outline" onclick="moveCurrentTask(1)">↓ 下移</button></div>
+        <div style="display:flex;gap:8px;margin-left:auto;"><button type="button" class="btn-outline" onclick="closeModal()">取消</button><button type="button" class="btn-primary" onclick="saveModalTask()">保存修改</button></div>
       </div>
     </div>
   </div>
-
-  <div class="modal-overlay" id="quickMilestoneModal">
-    <div class="modal-card" style="max-width:440px;">
-      <div class="modal-header">
-        <h3 id="quickMilestoneTitle" style="font-size:17px;font-weight:800;">本阶段完成情况</h3>
-        <button class="close-btn" onclick="closeQuickMilestoneModal()">&times;</button>
-      </div>
-      <input type="hidden" id="quickMilestoneId" />
-      <input type="hidden" id="quickMilestoneCycleKey" />
-      <div class="form-group">
-        <label for="quickMilestoneNote">本阶段完成情况</label>
-        <textarea id="quickMilestoneNote" rows="5" class="form-control" placeholder="直接填写本阶段完成情况..."></textarea>
-      </div>
-      <div class="modal-footer" style="justify-content:space-between;">
-        <button type="button" class="btn-outline" onclick="openFullEditFromQuick()">完整编辑</button>
-        <div style="display:flex;gap:8px;">
-          <button type="button" class="btn-outline" onclick="closeQuickMilestoneModal()">取消</button>
-          <button type="button" class="btn-primary" onclick="saveQuickMilestoneNote()">保存</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <div class="toast" id="toast">已提示</div>
 
   <script>
+    window.addEventListener('error', e => {
+      const g = document.getElementById('cardsGrid');
+      if (g && !g.children.length) g.innerHTML = `<div style="padding:16px;border:1px solid #E2DFD5;border-radius:12px;background:#fff;color:#B44C3A;">页面脚本报错：${String(e.message || e)}</div>`;
+    });
+
     const SUPABASE_URL = 'https://otmsxqfretzskdxxxbnx.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_PioqtfCHn4EDV-_oVG-Rpw_NmQr6FTV';
-    const CLOUD_TABLE = 'task_journal_store';
-    const CLOUD_ROW_ID = 'main';
-
-    const STORAGE_KEY = 'personal_task_journal_v14_clean';
+    const CLOUD_TABLE = 'task_journal_store', CLOUD_ROW_ID = 'main', STORAGE_KEY = 'personal_task_journal_v14_clean';
     const DEFAULT_BANNER_BG = 'linear-gradient(135deg, #123124 0%, #1E4A37 55%, #2C5E47 100%)';
-    const PREV_STAGE_START = '2026-11-29';
-    const PREV_STAGE_LABEL = '11月29日（周日）-12月12日';
-    const DEFAULT_CYCLE_START = '2026-12-13';
-
-    const THEMES = {
-      forest: 'linear-gradient(135deg, #183D2D 0%, #2D6A4F 100%)',
-      amber: 'linear-gradient(135deg, #92400E 0%, #D97706 100%)',
-      slate: 'linear-gradient(135deg, #1E3A5F 0%, #3B6998 100%)',
-      plum: 'linear-gradient(135deg, #4A2545 0%, #7B3F72 100%)',
-      terracotta: 'linear-gradient(135deg, #7C2D12 0%, #B45309 100%)'
-    };
-
-    const CATEGORY_COLORS = {
-      '语言与阅读': '#1E5B8A',
-      '思考与写作': '#B45309',
-      '体能与作息': '#186A48',
-      '生活与兴趣': '#6D3B73',
-      '认知与方向': '#1F4E78',
-      '表达与记录': '#B45309',
-      '人文与探索': '#246A56',
-      '生活技能与爱好': '#8A3E24',
-      '日常秩序': '#374151'
-    };
-
+    const PREV_STAGE_START = '2026-11-29', PREV_STAGE_LABEL = '11月29日（周日）-12月12日', DEFAULT_CYCLE_START = '2026-12-13';
+    const THEMES = { forest: 'linear-gradient(135deg, #183D2D 0%, #2D6A4F 100%)', amber: 'linear-gradient(135deg, #92400E 0%, #D97706 100%)', slate: 'linear-gradient(135deg, #1E3A5F 0%, #3B6998 100%)', plum: 'linear-gradient(135deg, #4A2545 0%, #7B3F72 100%)', terracotta: 'linear-gradient(135deg, #7C2D12 0%, #B45309 100%)' };
+    const CAT_COLORS = { '语言与阅读': '#1E5B8A', '思考与写作': '#B45309', '体能与作息': '#186A48', '生活与兴趣': '#6D3B73', '认知与方向': '#1F4E78', '表达与记录': '#B45309', '人文与探索': '#246A56', '生活技能与爱好': '#8A3E24', '日常秩序': '#374151' };
     const STATUS_MAP = {
-      daily: {
-        order: ['todo', 'doing', 'done'],
-        todo: { label: '未开始', cls: 'pill-todo' },
-        doing: { label: '进行中', cls: 'pill-doing' },
-        done: { label: '已完成', cls: 'pill-done' }
-      },
-      milestone: {
-        order: ['todo', 'missed', 'done'],
-        todo: { label: '未开始', cls: 'pill-todo' },
-        missed: { label: '未完成', cls: 'pill-missed' },
-        done: { label: '已完成', cls: 'pill-done' }
-      }
+      daily: { order: ['todo', 'doing', 'done'], todo: { label: '未开始', cls: 'pill-todo' }, doing: { label: '进行中', cls: 'pill-doing' }, done: { label: '已完成', cls: 'pill-done' } },
+      milestone: { order: ['todo', 'missed', 'done'], todo: { label: '未开始', cls: 'pill-todo' }, missed: { label: '未完成', cls: 'pill-missed' }, done: { label: '已完成', cls: 'pill-done' } }
     };
-
+    const mk = (prefix, rows) => rows.map(([id, title, category, theme]) => ({ id: `${prefix}-${id}`, title, category, status: 'todo', theme, note: '' }));
     const DEFAULT_DATA = {
-      updatedAt: 0,
-      cloudUpdatedAt: '',
-      lastResetDate: '',
-      bannerImage: '',
-      cycleStart: DEFAULT_CYCLE_START,
-      initializedCycles: [DEFAULT_CYCLE_START],
-      checkins: {},
-      dailyLogs: {},
-      snapshots: [],
-      cycleEvaluations: {},
-      daily: [
-        ['D-03', '背英语单词', '语言与阅读', 'slate'],
-        ['D-10-24', '练习口语', '语言与阅读', 'forest'],
-        ['D-02', '英语听力40分钟', '语言与阅读', 'slate'],
-        ['D-05', '阅读1篇《求是》杂志文章', '语言与阅读', 'forest'],
-        ['D-06', '阅读40分钟', '语言与阅读', 'slate'],
-        ['D-07', '练字', '思考与写作', 'terracotta'],
-        ['D-08', '写作300字', '思考与写作', 'amber'],
-        ['D-01', '行走6000步', '体能与作息', 'forest'],
-        ['D-09', '玩掼蛋、麻将', '生活与兴趣', 'plum'],
-        ['D-04', '记日记', '思考与写作', 'amber']
-      ].map(([id, title, category, theme]) => ({ id, title, category, status: 'todo', theme, note: '' })),
-      milestone: [
-        ['M-01', '逻辑训练', '认知与方向', 'slate'],
-        ['M-02', '探索留学、工作、考公等未来发展的各种可能', '认知与方向', 'forest'],
-        ['M-03', '持续阅读', '认知与方向', 'slate'],
-        ['M-04', '财务学习', '认知与方向', 'forest'],
-        ['M-05', '思考如何放开自己，多在现实生活与网上和别人交流', '表达与记录', 'amber'],
-        ['M-06', '写游记', '表达与记录', 'amber'],
-        ['M-07', '看电影、写电影短评', '表达与记录', 'plum'],
-        ['M-08', '写美食点评', '表达与记录', 'terracotta'],
-        ['M-09', '看电视剧和纪录片', '人文与探索', 'slate'],
-        ['M-10', '逛博物馆', '人文与探索', 'forest'],
-        ['M-11', '逛公园', '人文与探索', 'forest'],
-        ['M-12', '研究气象', '人文与探索', 'slate'],
-        ['M-13', '学习掼蛋、麻将技能', '生活技能与爱好', 'plum'],
-        ['M-14', '学习做饭', '生活技能与爱好', 'terracotta'],
-        ['M-15', '学习酒类调制', '生活技能与爱好', 'amber'],
-        ['M-16', '咖啡研究', '生活技能与爱好', 'terracotta'],
-        ['M-17', '控制手机使用时间', '日常秩序', 'forest'],
-        ['M-18', '作息规律', '日常秩序', 'forest'],
-        ['M-19', '做家务', '日常秩序', 'slate'],
-        ['M-20', '挑选汽车', '生活技能与爱好', 'amber'],
-        ['M-21', '学习英语、日语语言', '认知与方向', 'slate'],
-        ['M-22-14', '整理小红书、微博、B站、豆瓣、微信群收藏', '认知与方向', 'forest']
-      ].map(([id, title, category, theme]) => ({ id, title, category, status: 'todo', theme, note: '' }))
+      updatedAt: 0, cloudUpdatedAt: '', lastResetDate: '', bannerImage: '', cycleStart: DEFAULT_CYCLE_START, initializedCycles: [DEFAULT_CYCLE_START], checkins: {}, dailyLogs: {}, snapshots: [], cycleEvaluations: {},
+      daily: mk('D', [['03','背英语单词','语言与阅读','slate'],['10-24','练习口语','语言与阅读','forest'],['02','英语听力40分钟','语言与阅读','slate'],['05','阅读1篇《求是》杂志文章','语言与阅读','forest'],['06','阅读40分钟','语言与阅读','slate'],['07','练字','思考与写作','terracotta'],['08','写作300字','思考与写作','amber'],['01','行走6000步','体能与作息','forest'],['09','玩掼蛋、麻将','生活与兴趣','plum'],['04','记日记','思考与写作','amber']]),
+      milestone: mk('M', [['01','逻辑训练','认知与方向','slate'],['02','探索留学、工作、考公等未来发展的各种可能','认知与方向','forest'],['03','持续阅读','认知与方向','slate'],['04','财务学习','认知与方向','forest'],['05','思考如何放开自己，多在现实生活与网上和别人交流','表达与记录','amber'],['06','写游记','表达与记录','amber'],['07','看电影、写电影短评','表达与记录','plum'],['08','写美食点评','表达与记录','terracotta'],['09','看电视剧和纪录片','人文与探索','slate'],['10','逛博物馆','人文与探索','forest'],['11','逛公园','人文与探索','forest'],['12','研究气象','人文与探索','slate'],['13','学习掼蛋、麻将技能','生活技能与爱好','plum'],['14','学习做饭','生活技能与爱好','terracotta'],['15','学习酒类调制','生活技能与爱好','amber'],['16','咖啡研究','生活技能与爱好','terracotta'],['17','控制手机使用时间','日常秩序','forest'],['18','作息规律','日常秩序','forest'],['19','做家务','日常秩序','slate'],['20','挑选汽车','生活技能与爱好','amber'],['21','学习英语、日语语言','认知与方向','slate'],['22-14','整理小红书、微博、B站、豆瓣、微信群收藏','认知与方向','forest']])
     };
 
-    let currentTab = 'daily';
-    let selectedDailyDate = getLocalDateStr();
-    let appState = loadLocalState();
-    let supabaseClient = null;
-    let cloudPushTimer = null;
-    let syncBadgeResetTimer = null;
-    let isApplyingCloudPayload = false;
-    let hasInitialCloudSync = false;
-    let lastHeaderHeight = 0;
-    let resizeRafId = null;
-    let midnightTimer = null;
+    const getLocalDateStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const addDaysStr = (s, o) => { const [y, m, d] = s.split('-').map(Number); return getLocalDateStr(new Date(y, m - 1, d + o)); };
+    const formatShortMD = s => { const [, m, d] = s.split('-').map(Number); return `${m}/${d}`; };
+    const normDailySt = r => (r === 'done' || r === '已完成') ? 'done' : (r === 'doing' || r === '进行中') ? 'doing' : 'todo';
+    const normStageSt = r => (r === 'done' || r === '已完成') ? 'done' : (r === 'missed' || r === '未完成' || r === 'doing') ? 'missed' : 'todo';
+    const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const escAttr = s => String(s ?? '').replace(/'/g, '&#39;').replace(/"/g, '&quot;');
 
-    function getCategoryColor(category, theme) {
-      if (category && CATEGORY_COLORS[category]) return CATEGORY_COLORS[category];
-      const fallback = { forest: '#186A48', amber: '#B45309', slate: '#1E5B8A', plum: '#6D3B73', terracotta: '#8A3E24' };
-      return fallback[theme] || '#4B5563';
+    function normalizePayload(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const src = raw.data && typeof raw.data === 'object' ? raw.data : raw;
+      if (!Array.isArray(src.daily) || !Array.isArray(src.milestone)) return null;
+      const daily = src.daily.map(d => ({ ...d, status: normDailySt(d.status), note: d.note || '' }));
+      const milestone = src.milestone.map(m => ({ ...m, status: normStageSt(m.status), note: m.note || '' }));
+      const checkins = src.checkins && typeof src.checkins === 'object' ? { ...src.checkins } : {};
+      const dailyLogs = {};
+      if (src.dailyLogs && typeof src.dailyLogs === 'object') Object.keys(src.dailyLogs).forEach(dk => { dailyLogs[dk] = {}; daily.forEach(d => { const i = src.dailyLogs[dk]?.[d.id]; dailyLogs[dk][d.id] = { status: checkins?.[d.id]?.[dk] ? 'done' : normDailySt(i?.status), note: i?.note || '' }; }); });
+      const cycleStart = src.cycleStart || DEFAULT_CYCLE_START, cycleEvaluations = {};
+      if (src.cycleEvaluations && typeof src.cycleEvaluations === 'object') Object.keys(src.cycleEvaluations).forEach(ck => { cycleEvaluations[ck] = {}; milestone.forEach(m => { const i = src.cycleEvaluations[ck]?.[m.id]; cycleEvaluations[ck][m.id] = { status: normStageSt(i?.status ?? m.status), note: i?.note ?? m.note ?? '', nextStage: i?.nextStage || '' }; }); });
+      const initializedCycles = Array.isArray(src.initializedCycles) ? [...new Set(src.initializedCycles.filter(Boolean))] : [...new Set([cycleStart, ...Object.keys(cycleEvaluations)])];
+      return { updatedAt: Number(src.updatedAt) || 0, cloudUpdatedAt: src.cloudUpdatedAt || '', lastResetDate: src.lastResetDate || getLocalDateStr(), bannerImage: src.bannerImage || '', cycleStart, initializedCycles, checkins, dailyLogs, snapshots: Array.isArray(src.snapshots) ? src.snapshots : [], cycleEvaluations, daily, milestone };
     }
-    function getLocalDateStr(d = new Date()) {
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
-    function addDaysStr(startStr, offsetDays) {
-      const [y, m, d] = startStr.split('-').map(Number);
-      const dt = new Date(y, m - 1, d + offsetDays);
-      return getLocalDateStr(dt);
-    }
-    function formatShortMD(dateStr) {
-      const [, m, d] = dateStr.split('-').map(Number);
-      return `${m}/${d}`;
-    }
-    function formatCloudTime(isoStr) {
-      if (!isoStr) return '--:--:--';
-      const d = new Date(isoStr);
-      if (Number.isNaN(d.getTime())) return '--:--:--';
-      return d.toLocaleString('zh-CN', {
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false
-      });
-    }
-    function setCloudTimeDisplay(isoStr) {
-      const el = document.getElementById('cloudTimeText');
-      if (el) el.textContent = `最新保存 ${formatCloudTime(isoStr)}`;
-    }
-    function getActiveCycleKey() { return appState.cycleStart || DEFAULT_CYCLE_START; }
-    function getPrevCycleKey(ck = getActiveCycleKey()) { return addDaysStr(ck, -14); }
-    function getCycle14Days() { return Array.from({ length: 14 }, (_, i) => addDaysStr(getActiveCycleKey(), i)); }
-    function getCyclePeriodDisplay(ck = getActiveCycleKey()) { return `${ck} ～ ${addDaysStr(ck, 13)}`; }
-    function getCycleRangeShortCn(ck = getActiveCycleKey()) {
-      if (ck === PREV_STAGE_START) return PREV_STAGE_LABEL;
-      if (ck === DEFAULT_CYCLE_START) return '12月13日-26日';
-      const [, sm, sd] = ck.split('-').map(Number);
-      const end = addDaysStr(ck, 13);
-      const [, em, ed] = end.split('-').map(Number);
-      return sm === em ? `${sm}月${sd}日-${ed}日` : `${sm}月${sd}日-${em}月${ed}日`;
-    }
-    function normalizeDailyStatusKey(raw) { return raw === 'done' || raw === '已完成' ? 'done' : raw === 'doing' || raw === '进行中' ? 'doing' : 'todo'; }
-    function normalizeStageStatusKey(raw) { return raw === 'done' || raw === '已完成' ? 'done' : raw === 'missed' || raw === '未完成' || raw === 'doing' ? 'missed' : 'todo'; }
-    function normalizeRangeLabelText(label) {
-      return (!label || ['11/28—12/11', '11月28日-12月11日', '11月28日-12月12日'].includes(label)) ? PREV_STAGE_LABEL : label;
+    function loadLocalState() {
+      for (const k of [STORAGE_KEY, 'personal_task_journal_v13_cycle_reset']) { try { const norm = normalizePayload(JSON.parse(localStorage.getItem(k) || 'null')); if (norm) return norm; } catch {} }
+      return normalizePayload(JSON.parse(JSON.stringify(DEFAULT_DATA)));
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-    function escapeAttr(str) { return String(str).replace(/'/g, '&#39;').replace(/"/g, '&quot;'); }
+    let currentTab = 'daily', sortMode = 'index', isCheckinExpanded = false, selectedDailyDate = getLocalDateStr();
+    let appState = loadLocalState(), supabaseClient = null, cloudPushTimer = null, syncBadgeResetTimer = null, isApplyingCloudPayload = false, hasInitialCloudSync = false, lastHeaderHeight = 0, resizeRafId = null, midnightTimer = null;
 
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
-    }
+    const getActiveCycleKey = () => appState.cycleStart || DEFAULT_CYCLE_START;
+    const getPrevCycleKey = (ck = getActiveCycleKey()) => addDaysStr(ck, -14);
+    const getCycle14Days = () => Array.from({ length: 14 }, (_, i) => addDaysStr(getActiveCycleKey(), i));
+    const getCyclePeriodDisplay = (ck = getActiveCycleKey()) => `${ck} ～ ${addDaysStr(ck, 13)}`;
 
+    function setCloudTimeDisplay(iso) {
+      const el = document.getElementById('cloudTimeText'); if (!el) return;
+      const d = iso ? new Date(iso) : null;
+      el.textContent = `最新保存 ${d && !Number.isNaN(d.getTime()) ? d.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) : '--:--:--'}`;
+    }
+    function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(window._toastTimer); window._toastTimer = setTimeout(() => el.classList.remove('show'), 2200); }
     function setSyncStatus(mode, label, autoRevert = false) {
-      const badge = document.getElementById('syncBadge');
-      const text = document.getElementById('syncText');
-      if (!badge || !text) return;
-      clearTimeout(syncBadgeResetTimer);
-      badge.className = `sync-badge ${mode}`;
-      text.textContent = label;
-      if (autoRevert) {
-        syncBadgeResetTimer = setTimeout(() => {
-          badge.className = 'sync-badge live';
-          text.textContent = '云端已同步';
-        }, 2500);
-      }
+      const badge = document.getElementById('syncBadge'), text = document.getElementById('syncText'); if (!badge || !text) return;
+      clearTimeout(syncBadgeResetTimer); badge.className = `sync-badge ${mode}`; text.textContent = label;
+      if (autoRevert) syncBadgeResetTimer = setTimeout(() => { badge.className = 'sync-badge live'; text.textContent = '云端已同步'; }, 2500);
     }
-
     function applyHeroBannerVisual() {
-      const banner = document.getElementById('heroBanner');
-      if (!banner) return;
+      const banner = document.getElementById('heroBanner'); if (!banner) return;
       const img = (appState.bannerImage || '').trim();
       banner.classList.toggle('has-custom-bg', Boolean(img));
-      banner.style.backgroundImage = img
-        ? `linear-gradient(135deg, rgba(14,38,28,0.58), rgba(18,49,36,0.42), rgba(14,38,28,0.58)), url("${img.replace(/"/g, '%22')}")`
-        : DEFAULT_BANNER_BG;
+      banner.style.backgroundImage = img ? `linear-gradient(135deg, rgba(14,38,28,0.58), rgba(18,49,36,0.42), rgba(14,38,28,0.58)), url("${img.replace(/"/g, '%22')}")` : DEFAULT_BANNER_BG;
     }
-
     async function uploadHeroBannerImage(event) {
-      const file = event.target.files?.[0];
-      event.target.value = '';
-      if (!file) return;
+      const file = event.target.files?.[0]; event.target.value = ''; if (!file) return;
       try {
         showToast('正在处理图片...');
         const dataUrl = await new Promise((resolve, reject) => {
           const fr = new FileReader();
-          fr.onload = e => {
-            const img = new Image();
-            img.onload = () => {
-              const scale = img.width > 1280 ? 1280 / img.width : 1;
-              const canvas = document.createElement('canvas');
-              canvas.width = Math.max(1, Math.round(img.width * scale));
-              canvas.height = Math.max(1, Math.round(img.height * scale));
-              const ctx = canvas.getContext('2d');
-              if (!ctx) return reject(new Error('canvas'));
-              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-              resolve(canvas.toDataURL('image/jpeg', 0.8));
-            };
-            img.onerror = reject;
-            img.src = e.target.result;
-          };
-          fr.onerror = reject;
-          fr.readAsDataURL(file);
+          fr.onload = e => { const img = new Image(); img.onload = () => { const sc = img.width > 1280 ? 1280 / img.width : 1, c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.width * sc)); c.height = Math.max(1, Math.round(img.height * sc)); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); resolve(c.toDataURL('image/jpeg', 0.8)); }; img.onerror = reject; img.src = e.target.result; };
+          fr.onerror = reject; fr.readAsDataURL(file);
         });
-        appState.bannerImage = dataUrl;
-        saveState();
-        applyHeroBannerVisual();
-        showToast('已更换背景图片');
-      } catch {
-        showToast('图片处理失败，请换一张图片');
-      }
+        appState.bannerImage = dataUrl; saveState(); applyHeroBannerVisual(); showToast('已更换背景图片');
+      } catch { showToast('图片处理失败，请换一张图片'); }
     }
-
     function updateStickyTopOffset(force = false) {
-      const header = document.querySelector('header');
-      if (!header) return;
-      const h = Math.ceil(header.getBoundingClientRect().height);
-      if (h > 0 && (force || h !== lastHeaderHeight)) {
-        lastHeaderHeight = h;
-        document.documentElement.style.setProperty('--sticky-top', `${h}px`);
-      }
+      const h = document.querySelector('header') ? Math.ceil(document.querySelector('header').getBoundingClientRect().height) : 0;
+      if (h > 0 && (force || h !== lastHeaderHeight)) { lastHeaderHeight = h; document.documentElement.style.setProperty('--sticky-top', `${h}px`); }
     }
 
-    function ensureDailyLogBucket(dateStr) {
-      appState.dailyLogs = appState.dailyLogs || {};
-      const bucket = appState.dailyLogs[dateStr] || (appState.dailyLogs[dateStr] = {});
-      (appState.daily || []).forEach(task => {
-        const checked = Boolean(appState.checkins?.[task.id]?.[dateStr]);
-        const cur = bucket[task.id];
-        if (!cur) bucket[task.id] = { status: checked ? 'done' : 'todo', note: '' };
-        else {
-          cur.status = checked ? 'done' : normalizeDailyStatusKey(cur.status);
-          cur.note = typeof cur.note === 'string' ? cur.note : '';
-        }
+    function ensureDailyLogBucket(ds) {
+      const bucket = (appState.dailyLogs[ds] = appState.dailyLogs[ds] || {});
+      (appState.daily || []).forEach(t => {
+        const checked = Boolean(appState.checkins?.[t.id]?.[ds]), cur = bucket[t.id];
+        bucket[t.id] = cur ? { status: checked ? 'done' : normDailySt(cur.status), note: cur.note || '' } : { status: checked ? 'done' : 'todo', note: '' };
       });
       return bucket;
     }
-
-    function getDailyTaskRecord(task, dateStr = selectedDailyDate) {
-      const item = ensureDailyLogBucket(dateStr)[task.id] || { status: 'todo', note: '' };
-      return { status: normalizeDailyStatusKey(item.status), note: item.note || '' };
+    const getDailyTaskRecord = (t, ds = selectedDailyDate) => { const i = ensureDailyLogBucket(ds)[t.id] || {}; return { status: normDailySt(i.status), note: i.note || '' }; };
+    function setDailyTaskRecord(id, patch, ds = selectedDailyDate) {
+      const prev = getDailyTaskRecord({ id }, ds), status = patch.status !== undefined ? normDailySt(patch.status) : prev.status, note = patch.note !== undefined ? patch.note : prev.note;
+      ensureDailyLogBucket(ds)[id] = { status, note };
+      (appState.checkins[id] = appState.checkins[id] || {})[ds] = status === 'done';
+      if (ds === getLocalDateStr()) { const t = appState.daily.find(x => x.id === id); if (t) t.status = status; }
     }
-
-    function setDailyTaskRecord(taskId, patch, dateStr = selectedDailyDate) {
-      const bucket = ensureDailyLogBucket(dateStr);
-      const prev = bucket[taskId] || { status: 'todo', note: '' };
-      const status = patch.status !== undefined ? normalizeDailyStatusKey(patch.status) : prev.status;
-      const note = patch.note !== undefined ? patch.note : prev.note;
-      bucket[taskId] = { status, note };
-      (appState.checkins[taskId] = appState.checkins[taskId] || {})[dateStr] = status === 'done';
-      if (dateStr === getLocalDateStr()) {
-        const dTask = appState.daily.find(t => t.id === taskId);
-        if (dTask) dTask.status = status;
-      }
-    }
-
     function checkAndApplyMidnightReset(triggerSave = true) {
-      const today = getLocalDateStr();
-      if (appState.lastResetDate === today) return false;
-      appState.lastResetDate = today;
-      selectedDailyDate = today;
-      appState.dailyLogs = appState.dailyLogs || {};
-      const prevDay = appState.dailyLogs[today] || {};
-      appState.dailyLogs[today] = {};
-      appState.daily.forEach(task => {
-        appState.dailyLogs[today][task.id] = { status: 'todo', note: prevDay[task.id]?.note || '' };
-        (appState.checkins[task.id] = appState.checkins[task.id] || {})[today] = false;
-        task.status = 'todo';
-      });
-      if (triggerSave) saveState();
-      return true;
+      const today = getLocalDateStr(); if (appState.lastResetDate === today) return false;
+      appState.lastResetDate = today; selectedDailyDate = today;
+      const prev = appState.dailyLogs[today] || {}; appState.dailyLogs[today] = {};
+      appState.daily.forEach(t => { appState.dailyLogs[today][t.id] = { status: 'todo', note: prev[t.id]?.note || '' }; (appState.checkins[t.id] = appState.checkins[t.id] || {})[today] = false; t.status = 'todo'; });
+      if (triggerSave) saveState(); return true;
     }
-
     function scheduleMidnightResetTimer() {
-      clearTimeout(midnightTimer);
-      const now = new Date();
-      const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
-      midnightTimer = setTimeout(() => {
-        if (checkAndApplyMidnightReset(true)) {
-          renderActiveView();
-          showToast('已到 00:00，当日任务状态已清零');
-        }
-        scheduleMidnightResetTimer();
-      }, Math.max(1000, next.getTime() - now.getTime()));
+      clearTimeout(midnightTimer); const now = new Date(), next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
+      midnightTimer = setTimeout(() => { if (checkAndApplyMidnightReset(true)) { renderActiveView(); showToast('已到 00:00，当日任务状态已清零'); } scheduleMidnightResetTimer(); }, Math.max(1000, next.getTime() - now.getTime()));
     }
-
-    function ensureCycleBucket(cycleKey, resetCompletionIfNew = false) {
-      appState.cycleEvaluations = appState.cycleEvaluations || {};
+    function ensureCycleBucket(ck, resetNew = false) {
       appState.initializedCycles = Array.isArray(appState.initializedCycles) ? appState.initializedCycles : [DEFAULT_CYCLE_START];
-      const isNew = !appState.initializedCycles.includes(cycleKey);
-
-      if (!appState.cycleEvaluations[cycleKey]) {
-        const bucket = {};
-        appState.milestone.forEach(m => {
-          bucket[m.id] = {
-            status: isNew ? 'todo' : normalizeStageStatusKey(m.status),
-            note: isNew ? '' : (m.note || ''),
-            nextStage: ''
-          };
-        });
-        appState.cycleEvaluations[cycleKey] = bucket;
-      } else if (resetCompletionIfNew && isNew) {
-        const bucket = appState.cycleEvaluations[cycleKey];
-        appState.milestone.forEach(m => {
-          const prev = bucket[m.id] || {};
-          bucket[m.id] = { status: 'todo', note: prev.note || '', nextStage: prev.nextStage || '' };
-        });
+      const isNew = !appState.initializedCycles.includes(ck);
+      if (!appState.cycleEvaluations[ck]) {
+        const b = {}; appState.milestone.forEach(m => { b[m.id] = { status: isNew ? 'todo' : normStageSt(m.status), note: isNew ? '' : (m.note || ''), nextStage: '' }; });
+        appState.cycleEvaluations[ck] = b;
+      } else if (resetNew && isNew) {
+        appState.milestone.forEach(m => { const p = appState.cycleEvaluations[ck][m.id] || {}; appState.cycleEvaluations[ck][m.id] = { status: 'todo', note: p.note || '', nextStage: p.nextStage || '' }; });
       }
-      if (isNew) appState.initializedCycles.push(cycleKey);
-      return appState.cycleEvaluations[cycleKey];
+      if (isNew) appState.initializedCycles.push(ck);
+      return appState.cycleEvaluations[ck];
+    }
+    const getCycleMilestoneEval = (m, ck = getActiveCycleKey()) => { const e = ensureCycleBucket(ck, false)[m.id] || {}; return { status: normStageSt(e.status), note: e.note || '', nextStage: e.nextStage || '' }; };
+    function setCycleMilestoneEval(id, patch, ck = getActiveCycleKey()) {
+      const p = getCycleMilestoneEval({ id }, ck);
+      ensureCycleBucket(ck, false)[id] = { status: patch.status !== undefined ? normStageSt(patch.status) : p.status, note: patch.note !== undefined ? patch.note : p.note, nextStage: patch.nextStage !== undefined ? patch.nextStage : p.nextStage };
     }
 
-    function getCycleMilestoneEval(milestone, cycleKey = getActiveCycleKey()) {
-      const ev = ensureCycleBucket(cycleKey, false)[milestone.id] || {};
-      return { status: normalizeStageStatusKey(ev.status), note: ev.note || '', nextStage: ev.nextStage || '' };
-    }
-
-    function setCycleMilestoneEval(milestoneId, patch, cycleKey = getActiveCycleKey()) {
-      const bucket = ensureCycleBucket(cycleKey, false);
-      const prev = bucket[milestoneId] || { status: 'todo', note: '', nextStage: '' };
-      bucket[milestoneId] = {
-        status: patch.status !== undefined ? normalizeStageStatusKey(patch.status) : prev.status,
-        note: patch.note !== undefined ? patch.note : prev.note,
-        nextStage: patch.nextStage !== undefined ? patch.nextStage : prev.nextStage
-      };
-    }
-
-    function normalizePayload(rawObj) {
-      if (!rawObj || typeof rawObj !== 'object') return null;
-      const src = rawObj.data && typeof rawObj.data === 'object' ? rawObj.data : rawObj;
-      if (!Array.isArray(src.daily) || !Array.isArray(src.milestone)) return null;
-
-      const today = getLocalDateStr();
-      const daily = src.daily.map(d => ({ ...d, status: normalizeDailyStatusKey(d.status), note: d.note || '' }));
-      const milestone = src.milestone.map(m => ({ ...m, status: normalizeStageStatusKey(m.status), note: m.note || '' }));
-      const checkins = src.checkins && typeof src.checkins === 'object' ? { ...src.checkins } : {};
-      const dailyLogs = {};
-
-      if (src.dailyLogs && typeof src.dailyLogs === 'object') {
-        Object.keys(src.dailyLogs).forEach(dk => {
-          dailyLogs[dk] = {};
-          daily.forEach(d => {
-            const item = src.dailyLogs[dk]?.[d.id];
-            const checked = Boolean(checkins?.[d.id]?.[dk]);
-            dailyLogs[dk][d.id] = { status: checked ? 'done' : normalizeDailyStatusKey(item?.status), note: item?.note || '' };
-          });
-        });
-      }
-
-      const cycleStart = src.cycleStart || DEFAULT_CYCLE_START;
-      const cycleEvaluations = {};
-      if (src.cycleEvaluations && typeof src.cycleEvaluations === 'object') {
-        Object.keys(src.cycleEvaluations).forEach(ck => {
-          cycleEvaluations[ck] = {};
-          milestone.forEach(m => {
-            const item = src.cycleEvaluations[ck]?.[m.id];
-            cycleEvaluations[ck][m.id] = {
-              status: normalizeStageStatusKey(item?.status ?? m.status),
-              note: item?.note ?? m.note ?? '',
-              nextStage: item?.nextStage || ''
-            };
-          });
-        });
-      }
-
-      const initializedCycles = Array.isArray(src.initializedCycles)
-        ? [...new Set(src.initializedCycles.filter(Boolean))]
-        : [...new Set([cycleStart, ...Object.keys(cycleEvaluations)])];
-
-      return {
-        updatedAt: Number(src.updatedAt) || 0,
-        cloudUpdatedAt: typeof src.cloudUpdatedAt === 'string' ? src.cloudUpdatedAt : '',
-        lastResetDate: src.lastResetDate || today,
-        bannerImage: typeof src.bannerImage === 'string' ? src.bannerImage : '',
-        cycleStart,
-        initializedCycles,
-        checkins,
-        dailyLogs,
-        snapshots: (Array.isArray(src.snapshots) ? src.snapshots : []).map(s => ({ ...s, rangeLabel: normalizeRangeLabelText(s.rangeLabel) })),
-        cycleEvaluations,
-        daily,
-        milestone
-      };
-    }
-
-    function loadLocalState() {
-      for (const key of [STORAGE_KEY, 'personal_task_journal_v13_cycle_reset']) {
-        try {
-          const raw = localStorage.getItem(key);
-          if (!raw) continue;
-          const norm = normalizePayload(JSON.parse(raw));
-          if (norm) return norm;
-        } catch {}
-      }
-      return normalizePayload(JSON.parse(JSON.stringify(DEFAULT_DATA)));
-    }
-
-    function writeLocalState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-        return true;
-      } catch (err) {
-        console.error('Local write failed:', err);
-        showToast('本地存储空间不足，请导出备份或更换较小背景图');
-        return false;
-      }
-    }
-
+    function writeLocalState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); return true; } catch { showToast('本地存储空间不足，请导出备份'); return false; } }
     async function pushToCloudNow(isManual = false) {
-      if (!supabaseClient) {
-        if (isManual) showToast('当前为本地模式，仅已保存到本地');
-        return false;
-      }
+      if (!supabaseClient) { if (isManual) showToast('当前为本地模式，仅已保存到本地'); return false; }
       setSyncStatus('syncing', isManual ? '保存中...' : '正在同步...');
       try {
         const nowIso = new Date().toISOString();
-        const { data, error } = await supabaseClient
-          .from(CLOUD_TABLE)
-          .upsert({ id: CLOUD_ROW_ID, payload: appState, updated_at: nowIso }, { onConflict: 'id' })
-          .select('updated_at')
-          .single();
+        const { data, error } = await supabaseClient.from(CLOUD_TABLE).upsert({ id: CLOUD_ROW_ID, payload: appState, updated_at: nowIso }, { onConflict: 'id' }).select('updated_at').single();
         if (error) throw error;
-        appState.cloudUpdatedAt = data?.updated_at || nowIso;
-        writeLocalState();
-        setCloudTimeDisplay(appState.cloudUpdatedAt);
-        setSyncStatus('live', isManual ? '保存成功' : '云端已同步', isManual);
-        return true;
-      } catch (err) {
-        console.error('Supabase write failed:', err);
-        setSyncStatus('offline', isManual ? '保存失败' : '云端写入失败');
-        if (isManual) showToast('云端保存失败，数据已留在本地');
-        return false;
-      }
+        appState.cloudUpdatedAt = data?.updated_at || nowIso; writeLocalState(); setCloudTimeDisplay(appState.cloudUpdatedAt); setSyncStatus('live', isManual ? '保存成功' : '云端已同步', isManual); return true;
+      } catch { setSyncStatus('offline', isManual ? '保存失败' : '云端写入失败'); if (isManual) showToast('云端保存失败，数据已留在本地'); return false; }
     }
-
     function saveState(options = {}) {
       if (!options.skipTimestamp) appState.updatedAt = Date.now();
       writeLocalState();
-      if (!options.skipCloud && supabaseClient && !isApplyingCloudPayload && hasInitialCloudSync) {
-        setSyncStatus('syncing', '待同步...');
-        clearTimeout(cloudPushTimer);
-        cloudPushTimer = setTimeout(() => pushToCloudNow(false), 450);
-      }
+      if (!options.skipCloud && supabaseClient && !isApplyingCloudPayload && hasInitialCloudSync) { setSyncStatus('syncing', '待同步...'); clearTimeout(cloudPushTimer); cloudPushTimer = setTimeout(() => pushToCloudNow(false), 450); }
     }
-
     async function saveNow() {
-      clearTimeout(cloudPushTimer);
-      appState.updatedAt = Date.now();
-      const okLocal = writeLocalState();
-      if (!okLocal) return;
-      if (!supabaseClient) {
-        appState.cloudUpdatedAt = new Date().toISOString();
-        setCloudTimeDisplay(appState.cloudUpdatedAt);
-        setSyncStatus('live', '保存成功', false);
-        showToast('已保存到本地');
-        return;
-      }
-      const okCloud = await pushToCloudNow(true);
-      if (okCloud) showToast('已保存到云端');
+      clearTimeout(cloudPushTimer); appState.updatedAt = Date.now(); if (!writeLocalState()) return;
+      if (!supabaseClient) { appState.cloudUpdatedAt = new Date().toISOString(); setCloudTimeDisplay(appState.cloudUpdatedAt); setSyncStatus('live', '保存成功'); showToast('已保存到本地'); return; }
+      if (await pushToCloudNow(true)) showToast('已保存到云端');
     }
-
     async function pullFromCloud() {
-      if (!supabaseClient) return;
-      setSyncStatus('syncing', '正在同步...');
+      if (!supabaseClient) return; setSyncStatus('syncing', '正在同步...');
       try {
-        const { data, error } = await supabaseClient
-          .from(CLOUD_TABLE)
-          .select('payload, updated_at')
-          .eq('id', CLOUD_ROW_ID)
-          .maybeSingle();
+        const { data, error } = await supabaseClient.from(CLOUD_TABLE).select('payload, updated_at').eq('id', CLOUD_ROW_ID).maybeSingle();
         if (error) throw error;
-        if (data?.updated_at) {
-          appState.cloudUpdatedAt = data.updated_at;
-          setCloudTimeDisplay(data.updated_at);
-        }
+        if (data?.updated_at) { appState.cloudUpdatedAt = data.updated_at; setCloudTimeDisplay(data.updated_at); }
         const cloud = data?.payload ? normalizePayload(data.payload) : null;
         if (cloud && (cloud.daily.length || cloud.milestone.length || cloud.updatedAt > 0)) {
-          const cloudTs = Number(cloud.updatedAt) || 0;
-          const localTs = Number(appState.updatedAt) || 0;
-          if (!hasInitialCloudSync || cloudTs >= localTs) {
-            isApplyingCloudPayload = true;
-            appState = { ...cloud, cloudUpdatedAt: data.updated_at || cloud.cloudUpdatedAt || '' };
-            checkAndApplyMidnightReset(false);
-            writeLocalState();
-            isApplyingCloudPayload = false;
-            renderActiveView();
+          if (!hasInitialCloudSync || (Number(cloud.updatedAt) || 0) >= (Number(appState.updatedAt) || 0)) {
+            isApplyingCloudPayload = true; appState = { ...cloud, cloudUpdatedAt: data.updated_at || cloud.cloudUpdatedAt || '' }; checkAndApplyMidnightReset(false); writeLocalState(); isApplyingCloudPayload = false; renderActiveView();
           }
-          hasInitialCloudSync = true;
-          setSyncStatus('live', '云端已同步');
-        } else {
-          hasInitialCloudSync = true;
-          setSyncStatus('live', '云端暂无记录');
-        }
-      } catch (err) {
-        console.error('Supabase pull failed:', err);
-        setSyncStatus('offline', '云端连接异常');
-      }
+          hasInitialCloudSync = true; setSyncStatus('live', '云端已同步');
+        } else { hasInitialCloudSync = true; setSyncStatus('live', '云端暂无记录'); }
+      } catch { setSyncStatus('offline', '云端连接异常'); }
     }
-
     function initCloudSync() {
       if (appState.cloudUpdatedAt) setCloudTimeDisplay(appState.cloudUpdatedAt);
-      if (!window.supabase || !SUPABASE_URL.startsWith('https://')) {
-        setSyncStatus('', '本地模式');
-        return;
-      }
-      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      pullFromCloud();
-
-      supabaseClient
-        .channel('task_journal_realtime_channel')
-        .on('postgres_changes', { event: '*', schema: 'public', table: CLOUD_TABLE, filter: `id=eq.${CLOUD_ROW_ID}` }, payload => {
-          const incoming = payload?.new?.payload ? normalizePayload(payload.new.payload) : null;
-          if (!incoming || (Number(incoming.updatedAt) || 0) <= (Number(appState.updatedAt) || 0)) return;
-          isApplyingCloudPayload = true;
-          appState = { ...incoming, cloudUpdatedAt: payload?.new?.updated_at || incoming.cloudUpdatedAt || '' };
-          checkAndApplyMidnightReset(false);
-          writeLocalState();
-          isApplyingCloudPayload = false;
-          if (appState.cloudUpdatedAt) setCloudTimeDisplay(appState.cloudUpdatedAt);
-          renderActiveView();
-          setSyncStatus('live', '云端已同步');
-          showToast('收到其他设备的最新修改');
-        })
-        .subscribe(status => { if (status === 'SUBSCRIBED') setSyncStatus('live', '云端已同步'); });
-
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
-          if (checkAndApplyMidnightReset(false)) renderActiveView();
-          pullFromCloud();
-        }
-      });
+      if (!window.supabase || !SUPABASE_URL.startsWith('https://')) { setSyncStatus('', '本地模式'); return; }
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); pullFromCloud();
+      supabaseClient.channel('task_journal_realtime_channel').on('postgres_changes', { event: '*', schema: 'public', table: CLOUD_TABLE, filter: `id=eq.${CLOUD_ROW_ID}` }, p => {
+        const incoming = p?.new?.payload ? normalizePayload(p.new.payload) : null;
+        if (!incoming || (Number(incoming.updatedAt) || 0) <= (Number(appState.updatedAt) || 0)) return;
+        isApplyingCloudPayload = true; appState = { ...incoming, cloudUpdatedAt: p?.new?.updated_at || incoming.cloudUpdatedAt || '' }; checkAndApplyMidnightReset(false); writeLocalState(); isApplyingCloudPayload = false;
+        if (appState.cloudUpdatedAt) setCloudTimeDisplay(appState.cloudUpdatedAt); renderActiveView(); setSyncStatus('live', '云端已同步'); showToast('收到其他设备的最新修改');
+      }).subscribe(s => { if (s === 'SUBSCRIBED') setSyncStatus('live', '云端已同步'); });
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (checkAndApplyMidnightReset(false)) renderActiveView(); pullFromCloud(); } });
     }
 
-    function renderActiveView() {
-      applyHeroBannerVisual();
-      if (currentTab === 'stats') renderStatsPage();
-      else renderTaskView();
+    function toggleSortMode() { sortMode = sortMode === 'index' ? 'category' : 'index'; renderTaskView(); showToast(sortMode === 'index' ? '已恢复按序号排列' : '已切换为按分类排列'); }
+    function autoResizeStageTextareas() {
+      const maxPx = Math.round(12.5 * 1.45 * 15) + 12;
+      document.querySelectorAll('.stage-inline-textarea').forEach(ta => { ta.style.height = 'auto'; ta.style.height = `${Math.max(30, Math.min(ta.scrollHeight + 2, maxPx))}px`; });
     }
-
+    function toggleCheckinCollapse() {
+      isCheckinExpanded = !isCheckinExpanded;
+      const box = document.getElementById('dailyCheckinCollapse');
+      box.classList.toggle('open', isCheckinExpanded);
+      box.querySelector('.collapsible-trigger').setAttribute('aria-expanded', String(isCheckinExpanded));
+      document.getElementById('dailyCheckinBody').classList.toggle('hidden', !isCheckinExpanded);
+      if (isCheckinExpanded) renderCheckinMatrix();
+    }
+    function renderActiveView() { applyHeroBannerVisual(); renderTaskView(); if (currentTab === 'daily' && isCheckinExpanded) renderCheckinMatrix(); }
     function switchTab(tab) {
-      if (tab === currentTab) return;
+      if (tab === currentTab || (tab !== 'daily' && tab !== 'milestone')) return;
       currentTab = tab;
-      ['daily', 'milestone', 'stats'].forEach(k => document.getElementById(`tab-${k}`).classList.toggle('active', k === tab));
-      const isStats = tab === 'stats';
-      document.getElementById('view-tasks').classList.toggle('hidden', isStats);
-      document.getElementById('view-stats').classList.toggle('hidden', !isStats);
-      if (isStats) { renderStatsPage(); updateStickyTopOffset(true); return; }
-
+      ['daily', 'milestone'].forEach(k => document.getElementById(`tab-${k}`).classList.toggle('active', k === tab));
       const isDaily = tab === 'daily';
       document.getElementById('dailyNavWrapper').classList.toggle('hidden', !isDaily);
       document.getElementById('milestoneCycleWrapper').classList.toggle('hidden', isDaily);
+      document.getElementById('dailyCheckinCollapse').classList.toggle('hidden', !isDaily);
       document.getElementById('heroTitle').textContent = isDaily ? '每日任务执行手帐' : '阶段任务长期手帐';
       document.getElementById('listSectionTitle').textContent = isDaily ? '每日任务' : '阶段任务';
       document.getElementById('scopeSelect').value = 'ALL';
-      renderTaskView();
-      updateStickyTopOffset(true);
+      renderActiveView(); updateStickyTopOffset(true);
     }
-
-    function getTaskEffectiveStatus(task, tab = currentTab) {
-      return tab === 'daily' ? getDailyTaskRecord(task, selectedDailyDate).status : getCycleMilestoneEval(task, getActiveCycleKey()).status;
-    }
+    const getTaskEffectiveStatus = t => currentTab === 'daily' ? getDailyTaskRecord(t, selectedDailyDate).status : getCycleMilestoneEval(t, getActiveCycleKey()).status;
 
     function syncCycleControlsState() {
-      const curKey = getActiveCycleKey();
-      const prevKey = addDaysStr(DEFAULT_CYCLE_START, -14);
-      const nextKey = addDaysStr(DEFAULT_CYCLE_START, 14);
-      const btnRange = `${String(Number(curKey.split('-')[1])).padStart(2,'0')}月${String(Number(curKey.split('-')[2])).padStart(2,'0')}日-${String(Number(addDaysStr(curKey,13).split('-')[1])).padStart(2,'0')}月${String(Number(addDaysStr(curKey,13).split('-')[2])).padStart(2,'0')}日`;
-      document.querySelectorAll('.cycle-btn-range').forEach(el => { el.textContent = btnRange; });
-      document.querySelectorAll('.cycle-preset-btn[data-cycle-preset]').forEach(btn => {
-        const p = btn.dataset.cyclePreset;
-        btn.classList.toggle('active', (p === 'prev' && curKey === prevKey) || (p === 'current' && curKey === DEFAULT_CYCLE_START) || (p === 'next' && curKey === nextKey));
-      });
-      const today = getLocalDateStr();
-      const picker = document.getElementById('dailyDatePicker');
-      if (picker && picker.value !== selectedDailyDate) picker.value = selectedDailyDate;
-      document.querySelectorAll('[data-daily-preset="today"]').forEach(btn => btn.classList.toggle('active', selectedDailyDate === today));
+      const ck = getActiveCycleKey(), prevK = addDaysStr(DEFAULT_CYCLE_START, -14), nextK = addDaysStr(DEFAULT_CYCLE_START, 14), endK = addDaysStr(ck, 13);
+      const rangeTxt = `${Number(ck.slice(5,7))}月${Number(ck.slice(8,10))}日-${Number(endK.slice(5,7))}月${Number(endK.slice(8,10))}日`;
+      document.querySelectorAll('.cycle-btn-range').forEach(el => { el.textContent = rangeTxt; });
+      document.querySelectorAll('.cycle-preset-btn[data-cycle-preset]').forEach(b => b.classList.toggle('active', (b.dataset.cyclePreset === 'prev' && ck === prevK) || (b.dataset.cyclePreset === 'current' && ck === DEFAULT_CYCLE_START) || (b.dataset.cyclePreset === 'next' && ck === nextK)));
+      const picker = document.getElementById('dailyDatePicker'); if (picker && picker.value !== selectedDailyDate) picker.value = selectedDailyDate;
+      document.querySelectorAll('[data-daily-preset="today"]').forEach(b => b.classList.toggle('active', selectedDailyDate === getLocalDateStr()));
     }
-
-    function shiftDailyDate(delta) { selectedDailyDate = addDaysStr(selectedDailyDate, delta); ensureDailyLogBucket(selectedDailyDate); renderTaskView(); }
-    function changeDailyDate(val) { if (!val) return; selectedDailyDate = val; ensureDailyLogBucket(val); renderTaskView(); }
-    function resetDailyToToday() { selectedDailyDate = getLocalDateStr(); ensureDailyLogBucket(selectedDailyDate); renderTaskView(); showToast(`已回到当日：${selectedDailyDate}`); }
-
-    function applyCycleChange(nextKey, toastMsg = '') {
-      if (!nextKey) return;
-      const wasNew = !(appState.initializedCycles || []).includes(nextKey);
-      appState.cycleStart = nextKey;
-      ensureCycleBucket(nextKey, true);
-      saveState();
-      renderActiveView();
-      if (toastMsg || wasNew) showToast(`${toastMsg || `已进入 ${getCyclePeriodDisplay(nextKey)}`}${wasNew ? ' · 已重置该阶段完成情况' : ''}`);
+    function shiftDailyDate(d) { selectedDailyDate = addDaysStr(selectedDailyDate, d); ensureDailyLogBucket(selectedDailyDate); renderTaskView(); }
+    function changeDailyDate(v) { if (!v) return; selectedDailyDate = v; ensureDailyLogBucket(v); renderTaskView(); }
+    function resetDailyToToday() { selectedDailyDate = getLocalDateStr(); ensureDailyLogBucket(selectedDailyDate); renderTaskView(); showToast(`已回到本日：${selectedDailyDate}`); }
+    function applyCycleChange(nk, msg = '') {
+      if (!nk) return;
+      const wasNew = !(appState.initializedCycles || []).includes(nk);
+      appState.cycleStart = nk; ensureCycleBucket(nk, true); saveState(); renderActiveView();
+      if (msg || wasNew) showToast(`${msg || `已进入 ${getCyclePeriodDisplay(nk)}`}${wasNew ? ' · 已重置该阶段完成情况' : ''}`);
     }
-    function shiftCycle(days) { applyCycleChange(addDaysStr(getActiveCycleKey(), days)); }
-    function resetCycleToCurrent() { applyCycleChange(DEFAULT_CYCLE_START, `已切回本阶段：${getCyclePeriodDisplay(DEFAULT_CYCLE_START)}`); }
+    const shiftCycle = d => applyCycleChange(addDaysStr(getActiveCycleKey(), d));
+    const resetCycleToCurrent = () => applyCycleChange(DEFAULT_CYCLE_START, `已切回本阶段：${getCyclePeriodDisplay(DEFAULT_CYCLE_START)}`);
+    const syncStatusDropdowns = (tab = currentTab) => { const m = STATUS_MAP[tab] || STATUS_MAP.daily; document.getElementById('editStatus').innerHTML = m.order.map(k => `<option value="${k}">${m[k].label}</option>`).join(''); };
+    function updateInlineMilestoneField(id, ck, field, value) { setCycleMilestoneEval(id, { [field]: value }, ck); saveState(); autoResizeStageTextareas(); }
 
-    function syncStatusDropdowns(tab = currentTab) {
-      const map = STATUS_MAP[tab] || STATUS_MAP.daily;
-      document.getElementById('editStatus').innerHTML = map.order.map(k => `<option value="${k}">${map[k].label}</option>`).join('');
+    function buildCardHtml(t, origIdx, ck, prevCk, map) {
+      const st = map[getTaskEffectiveStatus(t)] || map.todo, safeCat = esc(t.category || '未分类');
+      if (currentTab === 'daily') {
+        const catColor = CAT_COLORS[t.category] || '#4B5563';
+        return `<div class="card-row-wrap daily-row-wrap"><article class="task-card" onclick="openEditModal('${escAttr(t.id)}')"><div class="card-cover"><div class="card-top-line"><span class="card-index-badge">${String(origIdx + 1).padStart(2, '0')}</span><span class="card-code" style="color:${catColor};">${safeCat}</span></div><div class="card-hero-title" title="${escAttr(t.title)}">${esc(t.title)}</div></div><button type="button" class="status-pill ${st.cls}" onclick="cycleStatus(event,'${escAttr(t.id)}')"><span class="pill-dot"></span>${st.label}</button></article></div>`;
+      }
+      const prevEv = getCycleMilestoneEval(t, prevCk), curEv = getCycleMilestoneEval(t, ck);
+      const box = (lbl, txt, emptyTxt, muted = false) => `<div class="stage-mini-box${muted ? ' prev-box' : ''}"><span class="stage-mini-label">${lbl}</span><div class="stage-mini-text${txt ? '' : ' empty'}">${txt ? esc(txt) : emptyTxt}</div></div>`;
+      const ta = (field, lbl, ph, val) => `<div class="stage-mini-box"><label class="stage-mini-label" for="${field}-${escAttr(t.id)}">${lbl}</label><textarea id="${field}-${escAttr(t.id)}" class="stage-inline-textarea" rows="1" placeholder="${ph}" oninput="autoResizeStageTextareas()" onchange="updateInlineMilestoneField('${escAttr(t.id)}','${escAttr(ck)}','${field}',this.value)">${esc(val || '')}</textarea></div>`;
+      return `<div class="card-row-wrap milestone-row-wrap"><article class="task-card"><div class="card-cover" style="background:${THEMES[t.theme] || THEMES.forest};" onclick="openEditModal('${escAttr(t.id)}','milestone','${escAttr(ck)}')"><div class="card-top-line"><span class="card-code">#${String(origIdx + 1).padStart(2, '0')} · ${safeCat}</span><button type="button" class="status-pill ${st.cls}" onclick="cycleStatus(event,'${escAttr(t.id)}')"><span class="pill-dot"></span>${st.label}</button></div><div class="card-hero-title" title="${escAttr(t.title)}">${esc(t.title)}</div></div><div class="card-body" onclick="event.stopPropagation()"><div class="stage-sections">${box('上一阶段完成情况', (prevEv.note || '').trim(), '上一阶段暂无完成记录', true)}${box('本阶段目标', (prevEv.nextStage || '').trim(), '上一阶段未填写下阶段目标', true)}${ta('note', '本阶段完成情况', '直接填写本阶段完成情况...', curEv.note)}${ta('nextStage', '下阶段目标', '直接填写下阶段目标...', curEv.nextStage)}</div></div></article></div>`;
     }
 
     function renderTaskView() {
-      if (currentTab === 'daily') ensureDailyLogBucket(selectedDailyDate);
-      else ensureCycleBucket(getActiveCycleKey(), true);
-      syncCycleControlsState();
-      syncStatusDropdowns(currentTab);
+      if (currentTab === 'daily') ensureDailyLogBucket(selectedDailyDate); else ensureCycleBucket(getActiveCycleKey(), true);
+      syncCycleControlsState(); syncStatusDropdowns(currentTab);
+      const sortBtn = document.getElementById('sortModeBtn');
+      sortBtn.textContent = sortMode === 'index' ? '排列方式：按序号' : '排列方式：按分类';
+      sortBtn.classList.toggle('active', sortMode === 'category');
 
-      const tasks = appState[currentTab] || [];
-      const scopeSelect = document.getElementById('scopeSelect');
-      const prevScope = scopeSelect.value;
+      const tasks = appState[currentTab] || [], scopeSelect = document.getElementById('scopeSelect'), prevScope = scopeSelect.value;
       const cats = [...new Set(tasks.map(t => t.category).filter(Boolean))];
-      scopeSelect.innerHTML = `<option value="ALL">当前板块总完成率 ▾</option>` + cats.map(c => `<option value="${escapeAttr(c)}">${escapeHtml(c)}完成率 ▾</option>`).join('');
+      scopeSelect.innerHTML = `<option value="ALL">当前板块总完成率 ▾</option>` + cats.map(c => `<option value="${escAttr(c)}">${esc(c)}完成率 ▾</option>`).join('');
       if ([...scopeSelect.options].some(o => o.value === prevScope)) scopeSelect.value = prevScope;
 
-      const scoped = scopeSelect.value === 'ALL' ? tasks : tasks.filter(t => t.category === scopeSelect.value);
-      const total = scoped.length;
-      const done = scoped.filter(t => getTaskEffectiveStatus(t) === 'done').length;
-      document.getElementById('percentText').textContent = (total ? (done / total) * 100 : 0).toFixed(1) + '%';
-      document.getElementById('barDone').style.width = (total ? (done / total) * 100 : 0) + '%';
+      const indexed = tasks.map((task, origIdx) => ({ task, origIdx }));
+      const scoped = scopeSelect.value === 'ALL' ? indexed : indexed.filter(x => x.task.category === scopeSelect.value);
+      const total = scoped.length, done = scoped.filter(x => getTaskEffectiveStatus(x.task) === 'done').length, pct = total ? (done / total) * 100 : 0;
+      document.getElementById('percentText').textContent = pct.toFixed(1) + '%';
+      document.getElementById('barDone').style.width = pct + '%';
       document.getElementById('fractionText').textContent = `${done} / ${total}`;
       document.getElementById('progressDateHint').textContent = currentTab === 'daily' ? `统计日期：${selectedDailyDate}` : `评估周期：${getCyclePeriodDisplay()}`;
 
-      const barSec = document.getElementById('barSecondary');
+      const barSec = document.getElementById('barSecondary'), todo = scoped.filter(x => getTaskEffectiveStatus(x.task) === 'todo').length;
       if (currentTab === 'daily') {
-        const todo = scoped.filter(t => getTaskEffectiveStatus(t) === 'todo').length;
-        const doing = scoped.filter(t => getTaskEffectiveStatus(t) === 'doing').length;
-        barSec.className = 'bar-secondary bar-doing';
-        barSec.style.width = (total ? (doing / total) * 100 : 0) + '%';
-        document.getElementById('statsRow').innerHTML = `
-          <div class="stat-item"><span class="dot dot-todo"></span>未开始 <strong>${todo}</strong></div>
-          <div class="stat-item"><span class="dot dot-doing"></span>进行中 <strong>${doing}</strong></div>
-          <div class="stat-item"><span class="dot dot-done"></span>已完成 <strong>${done}</strong></div>`;
+        const doing = scoped.filter(x => getTaskEffectiveStatus(x.task) === 'doing').length;
+        barSec.className = 'bar-secondary bar-doing'; barSec.style.width = (total ? (doing / total) * 100 : 0) + '%';
+        document.getElementById('statsRow').innerHTML = `<div class="stat-item"><span class="dot dot-todo"></span>未开始 <strong>${todo}</strong></div><div class="stat-item"><span class="dot dot-doing"></span>进行中 <strong>${doing}</strong></div><div class="stat-item"><span class="dot dot-done"></span>已完成 <strong>${done}</strong></div>`;
       } else {
-        const todo = scoped.filter(t => getTaskEffectiveStatus(t) === 'todo').length;
-        const missed = scoped.filter(t => getTaskEffectiveStatus(t) === 'missed').length;
-        barSec.className = 'bar-secondary bar-missed';
-        barSec.style.width = (total ? (missed / total) * 100 : 0) + '%';
-        document.getElementById('statsRow').innerHTML = `
-          <div class="stat-item"><span class="dot dot-todo"></span>未开始 <strong>${todo}</strong></div>
-          <div class="stat-item"><span class="dot dot-missed"></span>未完成 <strong>${missed}</strong></div>
-          <div class="stat-item"><span class="dot dot-done"></span>已完成 <strong>${done}</strong></div>`;
+        const missed = scoped.filter(x => getTaskEffectiveStatus(x.task) === 'missed').length;
+        barSec.className = 'bar-secondary bar-missed'; barSec.style.width = (total ? (missed / total) * 100 : 0) + '%';
+        document.getElementById('statsRow').innerHTML = `<div class="stat-item"><span class="dot dot-todo"></span>未开始 <strong>${todo}</strong></div><div class="stat-item"><span class="dot dot-missed"></span>未完成 <strong>${missed}</strong></div><div class="stat-item"><span class="dot dot-done"></span>已完成 <strong>${done}</strong></div>`;
       }
 
-      document.getElementById('visibleCount').textContent = `${tasks.length} 项`;
-      const map = STATUS_MAP[currentTab];
-      const ck = getActiveCycleKey();
-      const prevCk = getPrevCycleKey(ck);
+      document.getElementById('visibleCount').textContent = `${scoped.length} 项`;
+      const map = STATUS_MAP[currentTab], ck = getActiveCycleKey(), prevCk = getPrevCycleKey(ck), gridEl = document.getElementById('cardsGrid');
+      if (!scoped.length) { gridEl.innerHTML = `<div style="text-align:center;padding:32px;color:var(--text-sub);">暂无任务</div>`; return; }
+      const renderItem = ({ task, origIdx }) => buildCardHtml(task, origIdx, ck, prevCk, map);
 
-      document.getElementById('cardsGrid').innerHTML = tasks.length ? tasks.map((t, idx) => {
-        const stVal = getTaskEffectiveStatus(t);
-        const st = map[stVal] || map.todo;
-        const bg = THEMES[t.theme] || THEMES.forest;
-        const catName = escapeHtml(t.category || '未分类');
-        const catColor = getCategoryColor(t.category, t.theme);
-
-        if (currentTab === 'milestone') {
-          const prevText = (getCycleMilestoneEval(t, prevCk).nextStage || '').trim();
-          const curText = (getCycleMilestoneEval(t, ck).note || '').trim();
-          return `
-            <div class="card-row-wrap milestone-row-wrap">
-              <article class="task-card" onclick="openQuickMilestoneModal('${escapeAttr(t.id)}','${escapeAttr(ck)}')">
-                <div class="card-cover" style="background:${bg};">
-                  <div class="card-top-line">
-                    <span class="card-code">#${String(idx + 1).padStart(2, '0')} · ${catName}</span>
-                    <button class="status-pill ${st.cls}" onclick="cycleStatus(event,'${escapeAttr(t.id)}')"><span class="pill-dot"></span>${st.label}</button>
-                  </div>
-                  <div class="card-hero-title" onclick="event.stopPropagation();openEditModal('${escapeAttr(t.id)}','milestone','${escapeAttr(ck)}')">${escapeHtml(t.title)}</div>
-                </div>
-                <div class="card-body">
-                  <div class="stage-sections">
-                    <div class="stage-mini-box prev-box"><span class="stage-mini-label">本阶段目标</span><div class="stage-mini-text ${prevText ? '' : 'empty'}">${prevText ? escapeHtml(prevText) : '上一阶段未填写下阶段目标'}</div></div>
-                    <div class="stage-mini-box"><span class="stage-mini-label">本阶段完成情况</span><div class="stage-mini-text ${curText ? '' : 'empty'}">${curText ? escapeHtml(curText) : '点击直接填写本阶段完成情况...'}</div></div>
-                  </div>
-                </div>
-              </article>
-            </div>`;
-        }
-        return `
-          <div class="card-row-wrap daily-row-wrap">
-            <article class="task-card" onclick="openEditModal('${escapeAttr(t.id)}')">
-              <div class="card-cover">
-                <div class="card-top-line">
-                  <span class="card-code" style="color:${catColor};">${catName}</span>
-                </div>
-                <div class="card-hero-title">${escapeHtml(t.title)}</div>
-              </div>
-              <button class="status-pill ${st.cls}" onclick="cycleStatus(event,'${escapeAttr(t.id)}')"><span class="pill-dot"></span>${st.label}</button>
-            </article>
-          </div>`;
-      }).join('') : `<div style="grid-column:1/-1;text-align:center;padding:32px;color:var(--text-sub);">暂无任务</div>`;
-    }
-
-    function openQuickMilestoneModal(id, ck = getActiveCycleKey()) {
-      const task = (appState.milestone || []).find(t => t.id === id);
-      if (!task) return;
-      const ev = getCycleMilestoneEval(task, ck);
-      document.getElementById('quickMilestoneId').value = id;
-      document.getElementById('quickMilestoneCycleKey').value = ck;
-      document.getElementById('quickMilestoneTitle').textContent = task.title;
-      document.getElementById('quickMilestoneNote').value = ev.note || '';
-      document.getElementById('quickMilestoneModal').classList.add('open');
-    }
-
-    function closeQuickMilestoneModal() {
-      document.getElementById('quickMilestoneModal').classList.remove('open');
-    }
-
-    function saveQuickMilestoneNote() {
-      const id = document.getElementById('quickMilestoneId').value;
-      const ck = document.getElementById('quickMilestoneCycleKey').value || getActiveCycleKey();
-      const note = document.getElementById('quickMilestoneNote').value.trim();
-      setCycleMilestoneEval(id, { note }, ck);
-      saveState();
-      closeQuickMilestoneModal();
-      renderTaskView();
-      showToast('已保存本阶段完成情况');
-    }
-
-    function openFullEditFromQuick() {
-      const id = document.getElementById('quickMilestoneId').value;
-      const ck = document.getElementById('quickMilestoneCycleKey').value || getActiveCycleKey();
-      closeQuickMilestoneModal();
-      openEditModal(id, 'milestone', ck);
+      if (sortMode === 'index') gridEl.innerHTML = `<div class="cards-grid">${scoped.map(renderItem).join('')}</div>`;
+      else {
+        const grouped = new Map(); scoped.forEach(item => { const c = item.task.category || '未分类'; if (!grouped.has(c)) grouped.set(c, []); grouped.get(c).push(item); });
+        let ci = 0;
+        gridEl.innerHTML = [...grouped.entries()].map(([cat, items]) => `<section class="category-group"><h3 class="category-heading"><span class="category-num">${String(++ci).padStart(2, '0')}</span><span>${esc(cat)}</span></h3><div class="cards-grid">${items.map(renderItem).join('')}</div></section>`).join('');
+      }
+      requestAnimationFrame(autoResizeStageTextareas);
     }
 
     function cycleStatus(event, id) {
       event.stopPropagation();
-      const task = (appState[currentTab] || []).find(t => t.id === id);
-      if (!task) return;
-      const map = STATUS_MAP[currentTab];
-      const next = map.order[(map.order.indexOf(getTaskEffectiveStatus(task)) + 1) % map.order.length];
+      const t = (appState[currentTab] || []).find(x => x.id === id); if (!t) return;
+      const m = STATUS_MAP[currentTab], next = m.order[(m.order.indexOf(getTaskEffectiveStatus(t)) + 1) % m.order.length];
       if (currentTab === 'daily') setDailyTaskRecord(id, { status: next }, selectedDailyDate);
-      else { task.status = next; setCycleMilestoneEval(id, { status: next }, getActiveCycleKey()); }
-      saveState();
-      renderTaskView();
-      showToast(`「${task.title}」→ ${map[next].label}`);
+      else { t.status = next; setCycleMilestoneEval(id, { status: next }, getActiveCycleKey()); }
+      saveState(); renderTaskView(); showToast(`「${t.title}」→ ${m[next].label}`);
     }
-
-    function toggleDayCheckin(taskId, dateStr) {
-      const checked = !Boolean(appState.checkins?.[taskId]?.[dateStr]);
-      setDailyTaskRecord(taskId, { status: checked ? 'done' : 'todo' }, dateStr);
-      saveState();
-      renderCheckinMatrix();
-      if (currentTab === 'daily' && dateStr === selectedDailyDate) renderTaskView();
-    }
-
+    function toggleDayCheckin(id, ds) { setDailyTaskRecord(id, { status: !appState.checkins?.[id]?.[ds] ? 'done' : 'todo' }, ds); saveState(); renderCheckinMatrix(); if (currentTab === 'daily' && ds === selectedDailyDate) renderTaskView(); }
     function renderCheckinMatrix() {
-      syncCycleControlsState();
-      const days = getCycle14Days();
+      syncCycleControlsState(); const days = getCycle14Days();
       document.getElementById('week1Header').textContent = `${formatShortMD(days[0])}—${formatShortMD(days[6])}`;
       document.getElementById('week2Header').textContent = `${formatShortMD(days[7])}—${formatShortMD(days[13])}`;
       document.getElementById('cycleRangeDesc').textContent = `当前统计区间为 ${formatShortMD(days[0])} 至 ${formatShortMD(days[13])}（共 14 天）。■ 表示完成，□ 表示未完成或进行中。`;
-
       const frag = document.createDocumentFragment();
-      appState.daily.forEach(task => {
-        const map = appState.checkins[task.id] || {};
-        let count = 0;
-        const sq = slice => slice.map(d => {
-          const on = Boolean(map[d]);
-          if (on) count++;
-          return `<button type="button" class="day-sq ${on ? 'checked' : ''}" title="${d}" onclick="toggleDayCheckin('${escapeAttr(task.id)}','${d}')"></button>`;
-        }).join('');
-        const w1 = sq(days.slice(0, 7));
-        const w2 = sq(days.slice(7, 14));
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td class="matrix-title" style="font-weight:600;">${escapeHtml(task.title)}</td>
-          <td><div class="mobile-weeks-wrap"><span class="week-group">${w1}</span><span class="week-group mobile-w2-group">${w2}</span></div></td>
-          <td><span class="week-group">${w2}</span></td>
-          <td class="count-ratio">${count}/14</td>`;
+      appState.daily.forEach(t => {
+        const m = appState.checkins[t.id] || {}; let cnt = 0;
+        const sq = sl => sl.map(d => { const on = Boolean(m[d]); if (on) cnt++; return `<button type="button" class="day-sq ${on ? 'checked' : ''}" title="${d}" onclick="toggleDayCheckin('${escAttr(t.id)}','${d}')"></button>`; }).join('');
+        const w1 = sq(days.slice(0, 7)), w2 = sq(days.slice(7, 14)), tr = document.createElement('tr');
+        tr.innerHTML = `<td class="matrix-title" style="font-weight:600;">${esc(t.title)}</td><td><div class="mobile-weeks-wrap"><span class="week-group">${w1}</span><span class="week-group mobile-w2-group">${w2}</span></div></td><td><span class="week-group">${w2}</span></td><td class="count-ratio">${cnt}/14</td>`;
         frag.appendChild(tr);
       });
       document.getElementById('checkinMatrixBody').replaceChildren(frag);
     }
-
-    function setMilestoneStatusFromStats(id, nextStatus) {
-      const task = appState.milestone.find(t => t.id === id);
-      if (!task) return;
-      task.status = nextStatus;
-      setCycleMilestoneEval(id, { status: nextStatus }, getActiveCycleKey());
-      saveState();
-      renderMilestoneComparison();
-      showToast(`「${task.title}」→ ${STATUS_MAP.milestone[nextStatus].label}`);
-    }
-
-    function saveBiweeklySnapshot() {
-      const ck = getActiveCycleKey();
-      const days = getCycle14Days();
-      const milestoneStatuses = {};
-      appState.milestone.forEach(m => { milestoneStatuses[m.id] = { title: m.title, ...getCycleMilestoneEval(m, ck) }; });
-      const dailySummary = appState.daily.map(d => ({ id: d.id, title: d.title, count: days.filter(day => Boolean(appState.checkins?.[d.id]?.[day])).length }));
-      appState.snapshots.unshift({ id: 'SNAP-' + Date.now(), savedAt: new Date().toLocaleString('zh-CN', { hour12: false }), cycleKey: ck, rangeLabel: getCycleRangeShortCn(ck), milestoneStatuses, dailySummary });
-      saveState();
-      renderMilestoneComparison();
-      showToast(`已保存「${getCycleRangeShortCn(ck)}」双周自评快照`);
-    }
-
-    function renderMilestoneComparison() {
-      syncCycleControlsState();
-      const ck = getActiveCycleKey();
-      const prevCk = getPrevCycleKey(ck);
-      ensureCycleBucket(ck, true);
-
-      const latest = appState.snapshots[0];
-      document.getElementById('snapshotListBox').innerHTML = latest
-        ? `<div class="snapshot-item"><div><strong>最新归档时间：${escapeHtml(latest.savedAt)}</strong><span style="color:var(--text-sub);margin-left:8px;">归档区间：${escapeHtml(normalizeRangeLabelText(latest.rangeLabel))}</span></div></div>`
-        : `<div class="snapshot-item"><span style="color:var(--text-sub);">最新归档时间：尚未保存过双周快照</span></div>`;
-
-      const frag = document.createDocumentFragment();
-      appState.milestone.forEach(m => {
-        const prevReq = (getCycleMilestoneEval(m, prevCk).nextStage || '').trim();
-        const ev = getCycleMilestoneEval(m, ck);
-        const curKey = normalizeStageStatusKey(ev.status);
-        const btns = STATUS_MAP.milestone.order.map(k => `<button type="button" class="stage-st-btn st-${k} ${curKey === k ? 'active' : ''}" onclick="setMilestoneStatusFromStats('${escapeAttr(m.id)}','${k}')">${STATUS_MAP.milestone[k].label}</button>`).join('');
-        const item = document.createElement('div');
-        item.className = 'milestone-log-item';
-        item.innerHTML = `
-          <div><div style="font-weight:700;font-size:14px;">${escapeHtml(m.title)}</div><div style="font-size:12px;color:var(--text-sub);margin-top:2px;">${escapeHtml(m.category)}</div></div>
-          <div class="tri-stage-grid">
-            <div class="eval-box readonly ${prevReq ? '' : 'empty'}"><span class="eval-label">本阶段目标</span>${prevReq ? escapeHtml(prevReq) : '上一阶段未填写下阶段目标'}</div>
-            <div class="eval-box readonly ${ev.note ? '' : 'empty'}" title="请在“阶段任务”页面修改"><span class="eval-label">本阶段完成情况（仅阶段任务页可改）</span>${ev.note ? escapeHtml(ev.note) : '请在阶段任务页面填写完成情况'}</div>
-            <div class="eval-box ${ev.nextStage ? '' : 'empty'}" onclick="openEditModal('${escapeAttr(m.id)}','stats','${escapeAttr(ck)}')"><span class="eval-label">下阶段目标</span>${ev.nextStage ? escapeHtml(ev.nextStage) : '点击填写下阶段目标'}</div>
-          </div>
-          <div class="stage-status-switch">${btns}</div>`;
-        frag.appendChild(item);
-      });
-      document.getElementById('milestoneComparisonList').replaceChildren(frag);
-    }
-
-    function renderStatsPage() { renderCheckinMatrix(); renderMilestoneComparison(); }
-
     function copyBiweeklyReportMaterial() {
-      const ck = getActiveCycleKey();
-      const prevCk = getPrevCycleKey(ck);
-      const days = getCycle14Days();
-      const text = [
-        `【双周任务复盘素材】统计区间：${getCyclePeriodDisplay(ck)}`,
-        '',
-        '一、每日任务完成情况（14天打卡）',
-        ...appState.daily.map(d => `- ${d.title}：${days.filter(day => Boolean(appState.checkins?.[d.id]?.[day])).length}/14`),
-        '',
-        '二、阶段任务（上阶段 / 本阶段 / 下阶段）',
-        ...appState.milestone.flatMap(m => {
-          const ev = getCycleMilestoneEval(m, ck);
-          return [
-            `- ${m.title}（${STATUS_MAP.milestone[ev.status].label}）`,
-            `  上阶段要求：${getCycleMilestoneEval(m, prevCk).nextStage || '无'}`,
-            `  本阶段完成：${ev.note || '无'}`,
-            `  下阶段规划：${ev.nextStage || '无'}`
-          ];
-        })
-      ].join('\n');
-      navigator.clipboard?.writeText(text).then(() => showToast('双周复盘素材已复制'));
+      const ck = getActiveCycleKey(), prevCk = getPrevCycleKey(ck), days = getCycle14Days();
+      const txt = [`【双周任务复盘素材】统计区间：${getCyclePeriodDisplay(ck)}`, '', '一、每日任务完成情况（14天打卡）', ...appState.daily.map(d => `- ${d.title}：${days.filter(day => Boolean(appState.checkins?.[d.id]?.[day])).length}/14`), '', '二、阶段任务', ...appState.milestone.flatMap(m => { const pe = getCycleMilestoneEval(m, prevCk), ev = getCycleMilestoneEval(m, ck); return [`- ${m.title}（${STATUS_MAP.milestone[ev.status].label}）`, `  上一阶段完成：${pe.note || '无'}`, `  本阶段目标：${pe.nextStage || '无'}`, `  本阶段完成：${ev.note || '无'}`, `  下阶段目标：${ev.nextStage || '无'}`]; })].join('\n');
+      navigator.clipboard?.writeText(txt).then(() => showToast('双周复盘素材已复制'));
     }
 
-    function refreshOrderButtonsState(id, tab) {
-      const tasks = appState[tab] || [];
-      const idx = tasks.findIndex(t => t.id === id);
-      document.getElementById('moveUpBtn').disabled = idx <= 0;
-      document.getElementById('moveDownBtn').disabled = idx === -1 || idx >= tasks.length - 1;
-    }
-
+    function refreshOrderButtonsState(id, tab) { const tasks = appState[tab] || [], idx = tasks.findIndex(t => t.id === id); document.getElementById('moveUpBtn').disabled = idx <= 0; document.getElementById('moveDownBtn').disabled = idx === -1 || idx >= tasks.length - 1; }
     function openEditModal(id, targetTab = currentTab, ck = getActiveCycleKey()) {
-      const fromStats = targetTab === 'stats';
-      const tab = fromStats ? 'milestone' : targetTab;
-      const task = (appState[tab] || []).find(t => t.id === id);
-      if (!task) return;
+      const tab = targetTab === 'milestone' ? 'milestone' : 'daily', t = (appState[tab] || []).find(x => x.id === id); if (!t) return;
       syncStatusDropdowns(tab);
       document.getElementById('modalHeading').textContent = tab === 'daily' ? '编辑每日任务' : '编辑阶段任务';
-      document.getElementById('editId').value = task.id;
-      document.getElementById('editTargetTab').value = tab;
-      document.getElementById('editCycleKey').value = ck;
-      document.getElementById('editDailyDate').value = selectedDailyDate;
-      document.getElementById('editTitle').value = task.title;
-      document.getElementById('editCategory').value = task.category;
-      document.getElementById('editTheme').value = task.theme || 'forest';
-
-      const isMilestone = tab === 'milestone';
-      document.getElementById('prevStageGroup').style.display = isMilestone ? 'block' : 'none';
-      document.getElementById('nextStageGroup').style.display = isMilestone ? 'block' : 'none';
-      const noteTextarea = document.getElementById('editNote');
-      const noteReadonlyBox = document.getElementById('editNoteReadonlyBox');
-      if (isMilestone) {
-        const ev = getCycleMilestoneEval(task, ck);
-        document.getElementById('editStatus').value = ev.status;
-        document.getElementById('editPrevStageText').textContent = (getCycleMilestoneEval(task, getPrevCycleKey(ck)).nextStage || '').trim() || '上一阶段未填写下阶段目标';
-        document.getElementById('editNoteLabel').textContent = fromStats ? '本阶段完成情况（只读，请前往阶段任务页面修改）' : '本阶段完成情况';
-        noteTextarea.value = ev.note;
-        noteTextarea.classList.toggle('hidden', fromStats);
-        noteReadonlyBox.classList.toggle('hidden', !fromStats);
-        noteReadonlyBox.textContent = ev.note || '请在阶段任务页面填写完成情况';
-        document.getElementById('editNextStage').value = ev.nextStage;
-      } else {
-        const rec = getDailyTaskRecord(task, selectedDailyDate);
-        document.getElementById('editStatus').value = rec.status;
-        document.getElementById('editNoteLabel').textContent = `当日评估记录 / 备注（${selectedDailyDate}）`;
-        noteTextarea.value = rec.note;
-        noteTextarea.classList.remove('hidden');
-        noteReadonlyBox.classList.add('hidden');
-      }
-      document.getElementById('orderActionsBox').style.display = 'inline-flex';
-      document.getElementById('topDeleteBtn').classList.remove('hidden');
-      refreshOrderButtonsState(task.id, tab);
-      document.getElementById('editModal').classList.add('open');
+      const vals = { editId: t.id, editTargetTab: tab, editCycleKey: ck, editDailyDate: selectedDailyDate, editTitle: t.title, editCategory: t.category, editTheme: t.theme || 'forest' };
+      Object.keys(vals).forEach(k => { document.getElementById(k).value = vals[k]; });
+      const isM = tab === 'milestone';
+      document.getElementById('prevStageGroup').style.display = document.getElementById('nextStageGroup').style.display = isM ? 'block' : 'none';
+      const noteEl = document.getElementById('editNote'); noteEl.classList.remove('hidden'); document.getElementById('editNoteReadonlyBox').classList.add('hidden');
+      if (isM) { const ev = getCycleMilestoneEval(t, ck); document.getElementById('editStatus').value = ev.status; document.getElementById('editPrevStageText').textContent = (getCycleMilestoneEval(t, getPrevCycleKey(ck)).nextStage || '').trim() || '上一阶段未填写下阶段目标'; document.getElementById('editNoteLabel').textContent = '本阶段完成情况'; noteEl.value = ev.note; document.getElementById('editNextStage').value = ev.nextStage; }
+      else { const rec = getDailyTaskRecord(t, selectedDailyDate); document.getElementById('editStatus').value = rec.status; document.getElementById('editNoteLabel').textContent = `当日评估记录 / 备注（${selectedDailyDate}）`; noteEl.value = rec.note; }
+      document.getElementById('orderActionsBox').style.display = 'inline-flex'; document.getElementById('topDeleteBtn').classList.remove('hidden'); refreshOrderButtonsState(t.id, tab); document.getElementById('editModal').classList.add('open');
     }
-
     function openNewModal() {
-      const tab = currentTab === 'stats' ? 'daily' : currentTab;
-      syncStatusDropdowns(tab);
+      const tab = currentTab; syncStatusDropdowns(tab);
       document.getElementById('modalHeading').textContent = tab === 'daily' ? '新增每日任务' : '新增阶段任务';
-      ['editId', 'editTitle', 'editNote', 'editNextStage'].forEach(id => { document.getElementById(id).value = ''; });
-      document.getElementById('editTargetTab').value = tab;
-      document.getElementById('editCycleKey').value = getActiveCycleKey();
-      document.getElementById('editDailyDate').value = selectedDailyDate;
-      document.getElementById('editCategory').value = tab === 'daily' ? '体能与作息' : '认知与方向';
-      document.getElementById('editStatus').value = 'todo';
-      document.getElementById('editTheme').value = 'forest';
-      const isMilestone = tab === 'milestone';
-      document.getElementById('prevStageGroup').style.display = isMilestone ? 'block' : 'none';
-      document.getElementById('nextStageGroup').style.display = isMilestone ? 'block' : 'none';
-      document.getElementById('editPrevStageText').textContent = '新任务暂无上一阶段要求';
-      document.getElementById('editNote').classList.remove('hidden');
-      document.getElementById('editNoteReadonlyBox').classList.add('hidden');
-      document.getElementById('editNoteLabel').textContent = isMilestone ? '本阶段完成情况' : `当日评估记录 / 备注（${selectedDailyDate}）`;
-      document.getElementById('orderActionsBox').style.display = 'none';
-      document.getElementById('topDeleteBtn').classList.add('hidden');
-      document.getElementById('editModal').classList.add('open');
+      ['editId','editTitle','editNote','editNextStage'].forEach(k => { document.getElementById(k).value = ''; });
+      document.getElementById('editTargetTab').value = tab; document.getElementById('editCycleKey').value = getActiveCycleKey(); document.getElementById('editDailyDate').value = selectedDailyDate;
+      document.getElementById('editCategory').value = tab === 'daily' ? '体能与作息' : '认知与方向'; document.getElementById('editStatus').value = 'todo'; document.getElementById('editTheme').value = 'forest';
+      const isM = tab === 'milestone'; document.getElementById('prevStageGroup').style.display = document.getElementById('nextStageGroup').style.display = isM ? 'block' : 'none';
+      document.getElementById('editPrevStageText').textContent = '新任务暂无上一阶段要求'; document.getElementById('editNote').classList.remove('hidden'); document.getElementById('editNoteReadonlyBox').classList.add('hidden');
+      document.getElementById('editNoteLabel').textContent = isM ? '本阶段完成情况' : `当日评估记录 / 备注（${selectedDailyDate}）`;
+      document.getElementById('orderActionsBox').style.display = 'none'; document.getElementById('topDeleteBtn').classList.add('hidden'); document.getElementById('editModal').classList.add('open');
     }
-
-    function closeModal() { document.getElementById('editModal').classList.remove('open'); }
-
-    function moveCurrentTask(delta) {
-      const id = document.getElementById('editId').value;
-      const tab = document.getElementById('editTargetTab').value || currentTab;
-      const tasks = appState[tab] || [];
-      const idx = tasks.findIndex(t => t.id === id);
-      const target = idx + delta;
+    const closeModal = () => document.getElementById('editModal').classList.remove('open');
+    function moveCurrentTask(d) {
+      const id = document.getElementById('editId').value, tab = document.getElementById('editTargetTab').value || currentTab, tasks = appState[tab] || [], idx = tasks.findIndex(t => t.id === id), target = idx + d;
       if (idx === -1 || target < 0 || target >= tasks.length) return;
-      const [moved] = tasks.splice(idx, 1);
-      tasks.splice(target, 0, moved);
-      saveState();
-      refreshOrderButtonsState(id, tab);
-      renderActiveView();
+      const [moved] = tasks.splice(idx, 1); tasks.splice(target, 0, moved); saveState(); refreshOrderButtonsState(id, tab); renderActiveView();
     }
-
     function saveModalTask() {
-      const id = document.getElementById('editId').value;
-      const tab = document.getElementById('editTargetTab').value || currentTab;
-      const ck = document.getElementById('editCycleKey').value || getActiveCycleKey();
-      const dk = document.getElementById('editDailyDate').value || selectedDailyDate;
-      const title = document.getElementById('editTitle').value.trim();
-      if (!title) return showToast('请输入任务名称');
-      const category = document.getElementById('editCategory').value.trim() || '未分类';
-      const status = document.getElementById('editStatus').value;
-      const theme = document.getElementById('editTheme').value;
-      const note = document.getElementById('editNote').value.trim();
-      const nextStage = document.getElementById('editNextStage').value.trim();
-      const tasks = appState[tab];
-
-      if (id) {
-        const idx = tasks.findIndex(t => t.id === id);
-        if (idx > -1) {
-          tasks[idx] = { ...tasks[idx], title, category, theme };
-          if (tab === 'milestone') { tasks[idx].status = normalizeStageStatusKey(status); setCycleMilestoneEval(id, { status: tasks[idx].status, note, nextStage }, ck); }
-          else setDailyTaskRecord(id, { status, note }, dk);
-        }
-      } else {
-        const newId = `${tab === 'daily' ? 'D' : 'M'}-${String(tasks.length + 1).padStart(2, '0')}-${Math.floor(Math.random() * 90 + 10)}`;
-        tasks.push({ id: newId, title, category, status: 'todo', theme, note: '' });
-        if (tab === 'daily') setDailyTaskRecord(newId, { status, note }, dk);
-        else setCycleMilestoneEval(newId, { status, note, nextStage }, ck);
-      }
-      saveState();
-      closeModal();
-      renderActiveView();
-      showToast(id ? '已保存修改' : '已新增任务');
+      const id = document.getElementById('editId').value, tab = document.getElementById('editTargetTab').value || currentTab, ck = document.getElementById('editCycleKey').value || getActiveCycleKey(), dk = document.getElementById('editDailyDate').value || selectedDailyDate;
+      const title = document.getElementById('editTitle').value.trim(); if (!title) return showToast('请输入任务名称');
+      const category = document.getElementById('editCategory').value.trim() || '未分类', status = document.getElementById('editStatus').value, theme = document.getElementById('editTheme').value, note = document.getElementById('editNote').value.trim(), nextStage = document.getElementById('editNextStage').value.trim(), tasks = appState[tab];
+      if (id) { const idx = tasks.findIndex(t => t.id === id); if (idx > -1) { tasks[idx] = { ...tasks[idx], title, category, theme }; if (tab === 'milestone') { tasks[idx].status = normStageSt(status); setCycleMilestoneEval(id, { status: tasks[idx].status, note, nextStage }, ck); } else setDailyTaskRecord(id, { status, note }, dk); } }
+      else { const newId = `${tab === 'daily' ? 'D' : 'M'}-${String(tasks.length + 1).padStart(2, '0')}-${Math.floor(Math.random() * 90 + 10)}`; tasks.push({ id: newId, title, category, status: 'todo', theme, note: '' }); if (tab === 'daily') setDailyTaskRecord(newId, { status, note }, dk); else setCycleMilestoneEval(newId, { status, note, nextStage }, ck); }
+      saveState(); closeModal(); renderActiveView(); showToast(id ? '已保存修改' : '已新增任务');
     }
-
     function deleteCurrentTask() {
-      const id = document.getElementById('editId').value;
-      const tab = document.getElementById('editTargetTab').value || currentTab;
-      if (!id) return;
-      appState[tab] = (appState[tab] || []).filter(t => t.id !== id);
-      delete appState.checkins[id];
-      Object.values(appState.dailyLogs || {}).forEach(b => delete b[id]);
-      Object.values(appState.cycleEvaluations || {}).forEach(b => delete b[id]);
-      saveState();
-      closeModal();
-      renderActiveView();
-      showToast('已删除任务');
+      const id = document.getElementById('editId').value, tab = document.getElementById('editTargetTab').value || currentTab; if (!id) return;
+      appState[tab] = (appState[tab] || []).filter(t => t.id !== id); delete appState.checkins[id];
+      Object.values(appState.dailyLogs || {}).forEach(b => delete b[id]); Object.values(appState.cycleEvaluations || {}).forEach(b => delete b[id]);
+      saveState(); closeModal(); renderActiveView(); showToast('已删除任务');
     }
-
     function exportData() {
-      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), data: appState }, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `task-journal-${getLocalDateStr()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('备份文件已下载');
+      const url = URL.createObjectURL(new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), data: appState }, null, 2)], { type: 'application/json' }));
+      const a = document.createElement('a'); a.href = url; a.download = `task-journal-${getLocalDateStr()}.json`; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000); showToast('备份文件已下载');
     }
-
     function importData(event) {
-      const file = event.target.files?.[0];
-      event.target.value = '';
-      if (!file) return;
-      const fr = new FileReader();
-      fr.onload = e => {
-        try {
-          const norm = normalizePayload(JSON.parse(e.target.result));
-          if (!norm) return showToast('文件结构不匹配');
-          norm.updatedAt = Date.now();
-          appState = norm;
-          checkAndApplyMidnightReset(false);
-          saveState();
-          renderActiveView();
-          showToast('备份已恢复并准备同步云端');
-        } catch { showToast('JSON 解析失败'); }
-      };
-      fr.readAsText(file);
+      const file = event.target.files?.[0]; event.target.value = ''; if (!file) return;
+      const fr = new FileReader(); fr.onload = e => { try { const norm = normalizePayload(JSON.parse(e.target.result)); if (!norm) return showToast('文件结构不匹配'); norm.updatedAt = Date.now(); appState = norm; checkAndApplyMidnightReset(false); saveState(); renderActiveView(); showToast('备份已恢复并准备同步云端'); } catch { showToast('JSON 解析失败'); } }; fr.readAsText(file);
     }
 
-    window.addEventListener('resize', () => {
-      if (resizeRafId !== null) return;
-      resizeRafId = requestAnimationFrame(() => { resizeRafId = null; updateStickyTopOffset(false); });
-    });
-
-    checkAndApplyMidnightReset(false);
-    scheduleMidnightResetTimer();
-    ensureCycleBucket(getActiveCycleKey(), true);
-    renderTaskView();
-    applyHeroBannerVisual();
-    updateStickyTopOffset(true);
-    initCloudSync();
+    window.addEventListener('resize', () => { if (resizeRafId === null) resizeRafId = requestAnimationFrame(() => { resizeRafId = null; updateStickyTopOffset(false); autoResizeStageTextareas(); }); });
+    checkAndApplyMidnightReset(false); scheduleMidnightResetTimer(); ensureCycleBucket(getActiveCycleKey(), true); renderTaskView(); applyHeroBannerVisual(); updateStickyTopOffset(true); initCloudSync();
   </script>
 </body>
 </html>
