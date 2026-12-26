@@ -69,12 +69,13 @@
     .collapsible-body { padding: 0 20px 18px; }
     .collapsible-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
     .collapsible-desc { font-size: 12.5px; color: var(--text-sub); }
-    .section-header { display: flex; flex-direction: column; gap: 8px; margin: 22px 0 12px; }
-    .section-top-line { display: flex; align-items: baseline; gap: 8px; }
-    .section-title { font-size: 20px; font-weight: 800; }
-    .section-count { font-size: 13px; color: var(--text-sub); }
-    .section-toolbar { position: sticky; top: var(--sticky-top); z-index: 20; background: var(--bg-paper); padding: 8px 0; margin: 0 -4px; padding-left: 4px; padding-right: 4px; border-bottom: 1px solid rgba(226, 223, 213, .75); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .section-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .section-header { display: flex; flex-direction: column; gap: 8px; margin: 22px 0 8px; }
+    .section-top-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; }
+    .section-title-group { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+    .section-title { font-size: 20px; font-weight: 800; white-space: nowrap; }
+    .section-count { font-size: 13px; color: var(--text-sub); white-space: nowrap; }
+    .section-header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .section-toolbar { position: -webkit-sticky; position: sticky; top: var(--sticky-top); z-index: 25; background: rgba(246, 244, 238, 0.96); backdrop-filter: blur(6px); padding: 8px 4px; margin: 0 -4px 12px; border-bottom: 1px solid rgba(226, 223, 213, .85); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .inline-nav-bar { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .inline-nav-bar .btn-outline { padding: 5px 9px; font-size: 12.5px; line-height: 1.2; }
     .inline-nav-bar input[type="date"] { padding: 4.5px 7px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: #fff; font-size: 12.5px; line-height: 1.2; max-width: 138px; }
@@ -85,11 +86,11 @@
     .cards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .card-row-wrap { display: flex; align-items: stretch; min-width: 0; }
     .task-card { flex: 1; min-width: 0; background: var(--bg-paper); border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0, 0, 0, .025); cursor: pointer; display: flex; flex-direction: column; }
-    .daily-row-wrap .task-card { min-height: 54px; padding: 8px 12px; flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; }
+    .daily-row-wrap .task-card { background: #FAF9F4; border-color: #EAE6DC; min-height: 54px; padding: 8px 12px; flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; }
     .daily-row-wrap .card-cover { background: transparent !important; color: var(--text-main); padding: 0; min-height: 0; flex: 1; min-width: 0; justify-content: center; gap: 2px; }
     .daily-row-wrap .card-top-line { justify-content: flex-start; gap: 6px; }
-    .daily-row-wrap .card-index-badge { font-size: 11px; font-weight: 800; color: var(--primary); background: #EEF4F0; padding: 1px 6px; border-radius: 5px; font-variant-numeric: tabular-nums; flex-shrink: 0; }
-    .daily-row-wrap .card-code { font-size: 11px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .daily-row-wrap .card-index-badge { font-size: 11px; font-weight: 700; color: #3D5A4C; background: #F2F5F3; padding: 1px 6px; border-radius: 5px; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .daily-row-wrap .card-code { font-size: 11px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.85; }
     .daily-row-wrap .card-hero-title { color: var(--text-main); font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .daily-row-wrap .card-body { display: none; }
     .daily-row-wrap .status-pill { align-self: center; margin: 0; min-height: 36px; padding: 6px 12px; border-radius: 99px; font-size: 12px; flex-shrink: 0; }
@@ -110,9 +111,9 @@
     .stage-mini-box.prev-box { background: #F3F2EC; border-style: dashed; }
     .stage-mini-label { font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 3px; display: block; }
     .stage-mini-box.prev-box .stage-mini-label { color: var(--text-sub); }
-    .stage-mini-text { white-space: pre-line; word-break: break-word; }
-    .stage-mini-text.empty { color: #8A918D; }
-    .stage-inline-textarea { width: 100%; border: 1px solid #DDD8CA; border-radius: 6px; padding: 5px 8px; font-size: 12.5px; line-height: 1.45; font-family: inherit; color: var(--text-main); background: #FFFFFF; resize: vertical; min-height: 30px; max-height: 340px; overflow-y: auto; display: block; }
+    .stage-mini-text { white-space: pre-line; word-break: break-word; text-align: justify; text-justify: inter-ideograph; }
+    .stage-mini-text.empty { color: #8A918D; text-align: left; }
+    .stage-inline-textarea { width: 100%; border: 1px solid #DDD8CA; border-radius: 6px; padding: 5px 8px; font-size: 12.5px; line-height: 1.45; font-family: inherit; color: var(--text-main); background: #FFFFFF; resize: vertical; min-height: 30px; max-height: 340px; overflow-y: auto; display: block; text-align: justify; text-justify: inter-ideograph; }
     .stage-inline-textarea:focus { outline: none; border-color: var(--primary); background: #FFFFFF; }
     .form-row-inline { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
     .form-row-inline label { flex: 0 0 68px; font-size: 13px; font-weight: 600; margin-bottom: 0; white-space: nowrap; }
@@ -157,6 +158,12 @@
       .top-actions .btn-save-now, .top-actions .btn-ghost { padding: 5px 8px; font-size: 11px; }
       .tabs { gap: 18px; } .tab-btn { font-size: 14px; padding: 8px 2px; }
       .hero-banner { height: 112px; padding: 12px 18px 14px; } .hero-title { font-size: 20px; letter-spacing: .5px; }
+      .section-title { font-size: 18px; }
+      .section-header-right .link-btn { font-size: 12px; }
+      .section-header-right #sortModeBtn { padding: 4px 8px; font-size: 11.5px; }
+      .section-toolbar { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+      .section-toolbar::-webkit-scrollbar { display: none; }
+      .inline-nav-bar { flex-wrap: nowrap; }
       .form-row-inline label { flex: 0 0 62px; font-size: 12.5px; } .cards-grid { grid-template-columns: 1fr; gap: 8px; }
       .daily-row-wrap .task-card { min-height: 50px; padding: 7px 11px; } .daily-row-wrap .card-hero-title { font-size: 13.5px; }
       .milestone-row-wrap .card-cover { min-height: 60px; padding: 7px 10px 9px; gap: 2px; } .milestone-row-wrap .card-hero-title { padding-right: 72px; font-size: 13.5px; }
@@ -231,22 +238,28 @@
     </section>
 
     <div class="section-header">
-      <div class="section-top-line"><span class="section-title" id="listSectionTitle">每日任务</span><span class="section-count" id="visibleCount">0 项</span></div>
-      <div class="section-toolbar">
-        <div id="dailyNavWrapper" class="inline-nav-bar">
-          <button type="button" class="btn-outline" onclick="shiftDailyDate(-1)">←上一日</button>
-          <button type="button" class="btn-outline cycle-preset-btn" data-daily-preset="today" onclick="resetDailyToToday()">本日</button>
-          <button type="button" class="btn-outline" onclick="shiftDailyDate(1)">下一日→</button>
-          <input type="date" id="dailyDatePicker" aria-label="选择日期" onchange="changeDailyDate(this.value)" />
-          <button type="button" class="link-btn" onclick="openNewModal()">+ 新建任务</button>
+      <div class="section-top-line">
+        <div class="section-title-group">
+          <span class="section-title" id="listSectionTitle">每日任务</span>
+          <span class="section-count" id="visibleCount">0 项</span>
         </div>
-        <div id="milestoneCycleWrapper" class="inline-nav-bar hidden">
-          <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="prev" onclick="shiftCycle(-14)">上两周</button>
-          <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="current" onclick="resetCycleToCurrent()">本阶段 <span class="cycle-btn-range">12月13日-12月26日</span></button>
-          <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="next" onclick="shiftCycle(14)">下两周</button>
+        <div class="section-header-right">
           <button type="button" class="link-btn" onclick="openNewModal()">+ 新建任务</button>
+          <button type="button" class="btn-outline" id="sortModeBtn" onclick="toggleSortMode()">排列方式：按序号</button>
         </div>
-        <div class="section-actions"><button type="button" class="btn-outline" id="sortModeBtn" onclick="toggleSortMode()">排列方式：按序号</button></div>
+      </div>
+    </div>
+    <div class="section-toolbar" id="stickyDateToolbar">
+      <div id="dailyNavWrapper" class="inline-nav-bar">
+        <button type="button" class="btn-outline" onclick="shiftDailyDate(-1)">←上一日</button>
+        <button type="button" class="btn-outline cycle-preset-btn" data-daily-preset="today" onclick="resetDailyToToday()">本日</button>
+        <button type="button" class="btn-outline" onclick="shiftDailyDate(1)">下一日→</button>
+        <input type="date" id="dailyDatePicker" aria-label="选择日期" onchange="changeDailyDate(this.value)" />
+      </div>
+      <div id="milestoneCycleWrapper" class="inline-nav-bar hidden">
+        <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="prev" onclick="shiftCycle(-14)">上两周</button>
+        <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="current" onclick="resetCycleToCurrent()">本阶段 <span class="cycle-btn-range">12月13日-12月26日</span></button>
+        <button type="button" class="btn-outline cycle-preset-btn" data-cycle-preset="next" onclick="shiftCycle(14)">下两周</button>
       </div>
     </div>
     <div id="cardsGrid"></div>
@@ -291,7 +304,7 @@
     const DEFAULT_BANNER_BG = 'linear-gradient(135deg, #123124 0%, #1E4A37 55%, #2C5E47 100%)';
     const PREV_STAGE_START = '2026-11-29', PREV_STAGE_LABEL = '11月29日（周日）-12月12日', DEFAULT_CYCLE_START = '2026-12-13';
     const THEMES = { forest: 'linear-gradient(135deg, #183D2D 0%, #2D6A4F 100%)', amber: 'linear-gradient(135deg, #92400E 0%, #D97706 100%)', slate: 'linear-gradient(135deg, #1E3A5F 0%, #3B6998 100%)', plum: 'linear-gradient(135deg, #4A2545 0%, #7B3F72 100%)', terracotta: 'linear-gradient(135deg, #7C2D12 0%, #B45309 100%)' };
-    const CAT_COLORS = { '语言与阅读': '#1E5B8A', '思考与写作': '#B45309', '体能与作息': '#186A48', '生活与兴趣': '#6D3B73', '认知与方向': '#1F4E78', '表达与记录': '#B45309', '人文与探索': '#246A56', '生活技能与爱好': '#8A3E24', '日常秩序': '#374151' };
+    const CAT_COLORS = { '语言与阅读': '#3E78A3', '思考与写作': '#C47B2B', '体能与作息': '#3D8265', '生活与兴趣': '#88608C', '认知与方向': '#3B678E', '表达与记录': '#C47B2B', '人文与探索': '#4B8273', '生活技能与爱好': '#9F6450', '日常秩序': '#5B6470' };
     const STATUS_MAP = {
       daily: { order: ['todo', 'doing', 'done'], todo: { label: '未开始', cls: 'pill-todo' }, doing: { label: '进行中', cls: 'pill-doing' }, done: { label: '已完成', cls: 'pill-done' } },
       milestone: { order: ['todo', 'missed', 'done'], todo: { label: '未开始', cls: 'pill-todo' }, missed: { label: '未完成', cls: 'pill-missed' }, done: { label: '已完成', cls: 'pill-done' } }
@@ -348,6 +361,7 @@
       const badge = document.getElementById('syncBadge'), text = document.getElementById('syncText'); if (!badge || !text) return;
       clearTimeout(syncBadgeResetTimer); badge.className = `sync-badge ${mode}`; text.textContent = label;
       if (autoRevert) syncBadgeResetTimer = setTimeout(() => { badge.className = 'sync-badge live'; text.textContent = '云端已同步'; }, 2500);
+      requestAnimationFrame(() => updateStickyTopOffset(true));
     }
     function applyHeroBannerVisual() {
       const banner = document.getElementById('heroBanner'); if (!banner) return;
@@ -369,7 +383,7 @@
     }
     function updateStickyTopOffset(force = false) {
       const h = document.querySelector('header') ? Math.ceil(document.querySelector('header').getBoundingClientRect().height) : 0;
-      if (h > 0 && (force || h !== lastHeaderHeight)) { lastHeaderHeight = h; document.documentElement.style.setProperty('--sticky-top', `${h}px`); }
+      if (h > 0 && (force || h !== lastHeaderHeight)) { lastHeaderHeight = h; document.documentElement.style.setProperty('--sticky-top', `${h - 1}px`); }
     }
 
     function ensureDailyLogBucket(ds) {
@@ -519,7 +533,7 @@
     function buildCardHtml(t, origIdx, ck, prevCk, map) {
       const st = map[getTaskEffectiveStatus(t)] || map.todo, safeCat = esc(t.category || '未分类');
       if (currentTab === 'daily') {
-        const catColor = CAT_COLORS[t.category] || '#4B5563';
+        const catColor = CAT_COLORS[t.category] || '#6B7280';
         return `<div class="card-row-wrap daily-row-wrap"><article class="task-card" onclick="openEditModal('${escAttr(t.id)}')"><div class="card-cover"><div class="card-top-line"><span class="card-index-badge">${String(origIdx + 1).padStart(2, '0')}</span><span class="card-code" style="color:${catColor};">${safeCat}</span></div><div class="card-hero-title" title="${escAttr(t.title)}">${esc(t.title)}</div></div><button type="button" class="status-pill ${st.cls}" onclick="cycleStatus(event,'${escAttr(t.id)}')"><span class="pill-dot"></span>${st.label}</button></article></div>`;
       }
       const prevEv = getCycleMilestoneEval(t, prevCk), curEv = getCycleMilestoneEval(t, ck);
@@ -570,7 +584,7 @@
         let ci = 0;
         gridEl.innerHTML = [...grouped.entries()].map(([cat, items]) => `<section class="category-group"><h3 class="category-heading"><span class="category-num">${String(++ci).padStart(2, '0')}</span><span>${esc(cat)}</span></h3><div class="cards-grid">${items.map(renderItem).join('')}</div></section>`).join('');
       }
-      requestAnimationFrame(autoResizeStageTextareas);
+      requestAnimationFrame(() => { autoResizeStageTextareas(); updateStickyTopOffset(false); });
     }
 
     function cycleStatus(event, id) {
@@ -658,6 +672,10 @@
       const fr = new FileReader(); fr.onload = e => { try { const norm = normalizePayload(JSON.parse(e.target.result)); if (!norm) return showToast('文件结构不匹配'); norm.updatedAt = Date.now(); appState = norm; checkAndApplyMidnightReset(false); saveState(); renderActiveView(); showToast('备份已恢复并准备同步云端'); } catch { showToast('JSON 解析失败'); } }; fr.readAsText(file);
     }
 
+    const headerEl = document.querySelector('header');
+    if (headerEl && typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => updateStickyTopOffset(false)).observe(headerEl);
+    }
     window.addEventListener('resize', () => { if (resizeRafId === null) resizeRafId = requestAnimationFrame(() => { resizeRafId = null; updateStickyTopOffset(false); autoResizeStageTextareas(); }); });
     checkAndApplyMidnightReset(false); scheduleMidnightResetTimer(); ensureCycleBucket(getActiveCycleKey(), true); renderTaskView(); applyHeroBannerVisual(); updateStickyTopOffset(true); initCloudSync();
   </script>
